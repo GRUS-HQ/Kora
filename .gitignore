@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Environment variables and secrets
+.env
+.dev.vars
+
+# Wrangler local state
+.wrangler/
+
+# Temporary npm cache
+.npm-cache-temp/
+
+# Logs
+*.log
