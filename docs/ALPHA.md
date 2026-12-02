@@ -16,9 +16,16 @@ The alpha goal is to prove the core daily loop: a user can create an account, lo
 ## Security note for a public repo
 
 - This document describes the intended alpha specification, not implemented guarantees. A feature is not considered complete until the acceptance checklist passes.
-- Tenant isolation is a server-side requirement: every D1 query must be scoped by the authenticated owner identifier, and ownership is never read from the client. This stack does not rely on Firestore-style rules or App Check.
+- Tenant isolation is a per-query server-side requirement for all current and future endpoints: every D1 query must be scoped by the authenticated owner identifier, and ownership is never read from the client. This is a guarantee about each query, not a middleware that new routes can bypass; this stack does not rely on Firestore-style rules or App Check.
 - Field names, endpoint paths, and CSV columns are public API/file-format specifications needed by contributors, importers, and exporters; they are not secrets, and security does not depend on hiding them.
 - No real health data, tokens, credentials, or account identifiers may appear in examples or fixtures.
+- The only intentionally public API surface is the health check; it returns service status only and no user data, counts, internal IDs, or configuration.
+
+## Current implementation status
+
+- Implemented today: monorepo scaffold, initial D1 schema migration, a minimal public health check, and a frontend shell.
+- Not implemented yet: authentication, user data CRUD, CSV import/export, statistics, realtime sync, and PWA features.
+- Every security statement in this document is therefore an alpha requirement to verify, not a current guarantee.
 
 ## Target users
 
@@ -48,7 +55,7 @@ A user can:
 - Email + password registration.
 - Login and logout.
 - JWT-based sessions.
-- Every database query is filtered by the authenticated `user_id` on the server; ownership is never read from the client.
+- Every database query — current or future — is filtered by the authenticated `user_id` on the server; ownership is never read from the client.
 - Tests covering cross-user access prevention.
 
 ### Daily log module
@@ -222,7 +229,7 @@ All endpoints except auth registration/login must require a valid JWT and derive
 - `daily_logs`: upsert by `(user_id, log_date)`.
 - `weight_logs`: append-only entries with `measured_at`; edits/deletes are explicit operations.
 - Validate all user input server-side.
-- Enforce the configured zero-cost guardrails: user cap, per-user record cap, and import size cap.
+- Enforce the configured zero-cost guardrails with safe finite defaults: user cap, per-user record cap, and import size cap. The alpha must not run with these limits disabled, and this document does not define a bypass.
 - Derived values such as BMI must be calculated server-side or with a shared validated formula, never trusted from the client.
 
 ## Frontend shape
