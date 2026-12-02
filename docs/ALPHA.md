@@ -13,10 +13,17 @@ The alpha goal is to prove the core daily loop: a user can create an account, lo
 - Dates and timestamps are stored as ISO-8601 text.
 - No binary/image data is stored.
 
+## Security note for a public repo
+
+- This document describes the intended alpha specification, not implemented guarantees. A feature is not considered complete until the acceptance checklist passes.
+- Tenant isolation is a server-side requirement: every D1 query must be scoped by the authenticated owner identifier, and ownership is never read from the client. This stack does not rely on Firestore-style rules or App Check.
+- Field names, endpoint paths, and CSV columns are public API/file-format specifications needed by contributors, importers, and exporters; they are not secrets, and security does not depend on hiding them.
+- No real health data, tokens, credentials, or account identifiers may appear in examples or fixtures.
+
 ## Target users
 
 - Alpha cohort: the project owner and a very small group of trusted testers.
-- Registration is still capped by `MAX_USERS=30`.
+- Registration is still capped by the configured user limit (currently 30).
 - Because the repo and deployment are public, registration abuse is a known risk; an invite-only mode can be added later if needed.
 
 ## Alpha success criteria
@@ -41,7 +48,7 @@ A user can:
 - Email + password registration.
 - Login and logout.
 - JWT-based sessions.
-- Every database query filtered by the authenticated `user_id`.
+- Every database query is filtered by the authenticated `user_id` on the server; ownership is never read from the client.
 - Tests covering cross-user access prevention.
 
 ### Daily log module
@@ -141,7 +148,7 @@ Import:
 - A downloadable CSV template per module must be available.
 - Imports must validate dates, numeric ranges, and enum-like fields server-side.
 - Row-level errors must be reported clearly; valid rows may be imported while invalid rows are rejected.
-- `MAX_IMPORT_SIZE_KB` must be enforced.
+- The configured import size limit must be enforced.
 - `daily_logs` import upserts by `(user_id, log_date)`; `weight_logs` import appends entries and reports duplicates only when an exact natural match already exists.
 
 Proposed CSV columns:
@@ -215,10 +222,7 @@ All endpoints except auth registration/login must require a valid JWT and derive
 - `daily_logs`: upsert by `(user_id, log_date)`.
 - `weight_logs`: append-only entries with `measured_at`; edits/deletes are explicit operations.
 - Validate all user input server-side.
-- Enforce the existing zero-cost guardrails:
-  - `MAX_USERS`
-  - `MAX_RECORDS_PER_USER`
-  - `MAX_IMPORT_SIZE_KB` for CSV imports
+- Enforce the configured zero-cost guardrails: user cap, per-user record cap, and import size cap.
 - Derived values such as BMI must be calculated server-side or with a shared validated formula, never trusted from the client.
 
 ## Frontend shape
@@ -263,7 +267,7 @@ These are the proposed defaults for alpha; they can be changed before implementa
 - [ ] `/stats` shows period aggregates and simple charts.
 - [ ] JSON export returns only the authenticated user's data.
 - [ ] CSV export produces valid files for `daily_logs` and `weight_logs`.
-- [ ] CSV import validates rows, reports errors, and respects `MAX_IMPORT_SIZE_KB`.
+- [ ] CSV import validates rows, reports errors, and respects the configured import size limit.
 - [ ] All list/detail/update/delete queries filter by `user_id`.
 - [ ] Cross-user access tests pass.
 - [ ] Frontend builds successfully.
