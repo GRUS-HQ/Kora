@@ -1,0 +1,284 @@
+# Kora Alpha Scope
+
+This document defines the minimum useful scope for the first alpha of Kora.
+
+The alpha goal is to prove the core daily loop: a user can create an account, log basic health data quickly — including past days — review statistics, and move data in/out via CSV — with strict per-user isolation.
+
+## Context and constraints
+
+- The repository is public on GitHub since day zero. The deployed alpha must therefore be treated as public-facing software, even if the user base stays small.
+- All alpha data is entered manually by the user, or derived from manually entered data through formulas/calculations. There are no wearables, OAuth providers, or external health APIs in alpha.
+- CSV import/export is required in alpha. JSON export is also kept as a full-fidelity backup format.
+- Metric units only: `kg`, `cm`, `ml`.
+- Dates and timestamps are stored as ISO-8601 text.
+- No binary/image data is stored.
+
+## Target users
+
+- Alpha cohort: the project owner and a very small group of trusted testers.
+- Registration is still capped by `MAX_USERS=30`.
+- Because the repo and deployment are public, registration abuse is a known risk; an invite-only mode can be added later if needed.
+
+## Alpha success criteria
+
+A user can:
+
+1. Register and log in.
+2. Log data for today **or for any past date** (backfill after several inactive days).
+3. Record daily metrics: wake time, sleep, exercise, study, steps, junk food/drink intake, screen time, water, energy, and notes.
+4. Record body weight and see derived values such as BMI.
+5. View a "Today" dashboard.
+6. View a statistics zone with aggregates and simple charts for a selected period.
+7. Edit or delete their own records.
+8. Export their data as JSON and as CSV.
+9. Import previously exported CSV files.
+10. Use the app from a desktop or mobile browser.
+
+## In scope
+
+### Authentication and isolation
+
+- Email + password registration.
+- Login and logout.
+- JWT-based sessions.
+- Every database query filtered by the authenticated `user_id`.
+- Tests covering cross-user access prevention.
+
+### Daily log module
+
+`daily_logs` remains the central daily summary table. The alpha expands it to cover the manually tracked metrics.
+
+Proposed fields for `daily_logs`:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `log_date` | TEXT | Calendar day being described (`YYYY-MM-DD`). One record per user per day. |
+| `wake_time` | TEXT | Local wake time on `log_date` (`HH:MM`). |
+| `sleep_hours` | REAL | Sleep duration reported for that day/night. |
+| `sleep_quality` | INTEGER | Optional subjective score. |
+| `energy_level` | INTEGER | Optional subjective score. |
+| `water_ml` | INTEGER | Total water intake for the day. |
+| `exercise_min` | REAL | Total exercise duration in minutes. |
+| `study_min` | REAL | Total study duration in minutes. |
+| `steps` | INTEGER | Total steps for the day. |
+| `screen_hours` | REAL | Total screen time across all devices/screens. |
+| `junk_intake` | INTEGER | `1` if the user ate or drank junk food/drink that day, else `0`. |
+| `notes` | TEXT | Free-text notes. |
+| `created_at` / `updated_at` | TEXT | Audit timestamps. |
+
+Proposed schema migration: `backend/migrations/0002_alpha_daily_metrics.sql`
+
+- Add the new columns above to `daily_logs`.
+- Add `UNIQUE(user_id, log_date)` so the daily log behaves as an upsertable daily summary.
+- Keep weight as a separate module; BMI stays derived from `weight_logs.weight_kg` and `users.height_cm`.
+
+### Backfill past days
+
+- The UI must allow choosing any past `log_date`, not only today.
+- A user must be able to go several days without logging and then fill in each missed day afterwards.
+- `POST /api/daily-logs` should behave as an upsert keyed by `(user_id, log_date)`.
+- CSV import is the fast path for bulk backfill; the manual form is the precise path for corrections.
+
+### Weight module
+
+Based on `weight_logs`:
+
+- Create weight entries.
+- List weight history.
+- Edit and delete entries.
+- Show the latest weight on the dashboard.
+- Derive BMI when `users.height_cm` is available.
+
+### Dashboard: "Today"
+
+The home screen should answer "how am I doing today?" at a glance:
+
+- Latest weight and BMI when available.
+- Today's or most recent daily log values: wake time, sleep, water, energy, exercise, study, steps, screen hours, junk intake.
+- Clear empty states when today has not been logged yet.
+- Quick actions to create or update today's record and to jump to a past date.
+
+### History
+
+- Date-based list of daily logs and weight entries.
+- Simple period filters.
+- No advanced analytics in alpha, but the data must be complete enough to power the statistics zone.
+
+### Statistics zone
+
+A dedicated `/stats` screen is required.
+
+Minimum aggregates for a selected period:
+
+- Average and total sleep hours.
+- Average water intake.
+- Total steps.
+- Total exercise minutes.
+- Total study minutes.
+- Total screen hours.
+- Count of days with `junk_intake = 1`.
+- Latest weight, minimum, maximum, average, and change across the period.
+- Optional derived totals such as exercise + study + screen time per day/week.
+
+Visualization requirements:
+
+- Simple tables and lightweight charts are enough for alpha.
+- Prefer dependency-free SVG/CSS visualizations first; add a chart library only if it clearly reduces complexity.
+- Period selector: last 7 days, last 30 days, and custom range if simple to implement.
+
+### CSV import/export
+
+Required in alpha.
+
+Export:
+
+- `GET /api/export?format=json` — full-fidelity JSON backup of the user's data.
+- `GET /api/export?format=csv&module=daily_logs|weight_logs|all` — spreadsheet-friendly CSV.
+
+Import:
+
+- `POST /api/import/csv` accepts CSV uploads for `daily_logs` and `weight_logs`.
+- A downloadable CSV template per module must be available.
+- Imports must validate dates, numeric ranges, and enum-like fields server-side.
+- Row-level errors must be reported clearly; valid rows may be imported while invalid rows are rejected.
+- `MAX_IMPORT_SIZE_KB` must be enforced.
+- `daily_logs` import upserts by `(user_id, log_date)`; `weight_logs` import appends entries and reports duplicates only when an exact natural match already exists.
+
+Proposed CSV columns:
+
+```text
+daily_logs.csv:
+log_date,wake_time,sleep_hours,sleep_quality,energy_level,water_ml,exercise_min,study_min,steps,screen_hours,junk_intake,notes
+
+weight_logs.csv:
+measured_at,weight_kg,note
+```
+
+`bmi` is never imported; it is always derived.
+
+### Internationalization
+
+- Use an i18n dictionary approach from the start.
+- Translate the alpha screens.
+- Supported locales remain `pt-PT` and `en`.
+
+### Responsive web app
+
+- Mobile-first responsive layout.
+- Must work in a normal mobile browser.
+- Installable PWA behavior is nice-to-have, not required for alpha.
+
+## Out of scope for alpha
+
+These features remain planned, but should not block the alpha:
+
+- Real-time multi-device sync via Durable Objects and WebSockets.
+- Wearables or external health API integrations.
+- OAuth/external connections.
+- Physical activities module beyond the manual `exercise_min` field.
+- Vital signs module.
+- Clinical notes module.
+- Notifications or reminders.
+- Social or sharing features.
+- Password reset flows, unless needed during testing.
+- Invite-only registration, unless public signup becomes a problem.
+
+## Proposed API surface
+
+Draft endpoints for the alpha:
+
+```text
+POST /api/auth/register
+POST /api/auth/login
+POST /api/auth/logout
+
+GET    /api/daily-logs?from=YYYY-MM-DD&to=YYYY-MM-DD
+POST   /api/daily-logs
+PATCH  /api/daily-logs/:id
+DELETE /api/daily-logs/:id
+
+GET    /api/weight-logs?from=YYYY-MM-DD&to=YYYY-MM-DD
+POST   /api/weight-logs
+PATCH  /api/weight-logs/:id
+DELETE /api/weight-logs/:id
+
+GET    /api/stats/summary?from=YYYY-MM-DD&to=YYYY-MM-DD
+
+GET    /api/export?format=json|csv&module=all|daily_logs|weight_logs
+POST   /api/import/csv
+```
+
+All endpoints except auth registration/login must require a valid JWT and derive `user_id` from the token — never from the request body.
+
+## Data and validation rules
+
+- `daily_logs`: upsert by `(user_id, log_date)`.
+- `weight_logs`: append-only entries with `measured_at`; edits/deletes are explicit operations.
+- Validate all user input server-side.
+- Enforce the existing zero-cost guardrails:
+  - `MAX_USERS`
+  - `MAX_RECORDS_PER_USER`
+  - `MAX_IMPORT_SIZE_KB` for CSV imports
+- Derived values such as BMI must be calculated server-side or with a shared validated formula, never trusted from the client.
+
+## Frontend shape
+
+Recommended alpha screens:
+
+- `/login`
+- `/register`
+- `/today`
+- `/history`
+- `/stats`
+- `/settings` or `/account` with export/import actions
+
+Recommended frontend structure:
+
+- Vue Router for navigation.
+- A small API client wrapper for authenticated requests.
+- Lightweight state management only if needed; avoid adding Pinia before it is clearly necessary.
+- i18n dictionaries colocated by feature or locale.
+- Date picker must support past dates for backfill.
+
+## Open decisions
+
+These are the proposed defaults for alpha; they can be changed before implementation starts:
+
+- `junk_intake` is a single boolean-style flag covering both food and drink; it can be split later if stats need that granularity.
+- `wake_time` is local time on `log_date`; `sleep_hours` is the sleep duration reported for that day/night.
+- Stats are computed on demand from raw rows; no materialized aggregates in alpha.
+- CSV import is upsert-based for `daily_logs` and append-based for `weight_logs`.
+- PWA installability is deferred, but the layout must be responsive.
+- Realtime sync is deferred to beta.
+
+## Alpha acceptance checklist
+
+- [ ] User can register and log in.
+- [ ] User can create, edit, and delete `daily_logs` for any past or current date.
+- [ ] User can backfill several missed days manually and/or via CSV.
+- [ ] `daily_logs` captures wake time, sleep, exercise, study, steps, screen hours, junk intake, water, energy, and notes.
+- [ ] User can create, edit, and delete `weight_logs`.
+- [ ] BMI is derived correctly when height is available.
+- [ ] Dashboard shows the latest relevant values.
+- [ ] `/stats` shows period aggregates and simple charts.
+- [ ] JSON export returns only the authenticated user's data.
+- [ ] CSV export produces valid files for `daily_logs` and `weight_logs`.
+- [ ] CSV import validates rows, reports errors, and respects `MAX_IMPORT_SIZE_KB`.
+- [ ] All list/detail/update/delete queries filter by `user_id`.
+- [ ] Cross-user access tests pass.
+- [ ] Frontend builds successfully.
+- [ ] Backend tests pass.
+
+## Beta candidates
+
+After alpha validation, the next likely scope is:
+
+- Durable Object rooms keyed by `user_id`.
+- WebSocket sync for open sessions.
+- Vital signs and clinical notes modules.
+- Richer activities tracking.
+- PWA installability and offline-tolerant UX.
+- External connections / OAuth providers.
+- Notifications or reminders.
+- Invite-only registration if needed.
+- More advanced trend analytics.

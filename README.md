@@ -26,6 +26,8 @@ AI tools serve as a technical assistant to speed up boilerplate, explore edge ca
 
 ## Planned Architecture & Roadmap
 
+The first alpha scope is defined in [docs/ALPHA.md](docs/ALPHA.md).
+
 - [ ] Project setup (`backend` in Cloudflare Workers + D1, `frontend` in Vue 3 + TypeScript)
 - [ ] User authentication and strict per-user data isolation (`user_id`)
 - [ ] Core health logs (daily metrics, vital signs, and clinical notes)
