@@ -5,6 +5,7 @@ export default defineConfig({
 	plugins: [
 		cloudflareTest({
 			wrangler: { configPath: "./wrangler.jsonc" },
+			miniflare: { bindings: { JWT_SECRET: "test-jwt-secret" } },
 		}),
 	],
 });
