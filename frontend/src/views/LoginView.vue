@@ -33,6 +33,7 @@ async function submit() {
 			password: password.value,
 		});
 		setToken(res.token);
+		localStorage.setItem("kora_email", email.value);
 		await router.push({ name: "today" });
 	} catch (e) {
 		error.value =

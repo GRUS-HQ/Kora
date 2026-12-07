@@ -23,7 +23,7 @@ The alpha goal is to prove the core daily loop: a user can create an account, lo
 
 ## Current implementation status
 
-- Implemented: monorepo scaffold, D1 schema migrations `0001` + `0002` (alpha `daily_logs` columns and `UNIQUE(user_id, log_date)`), a minimal public health check, email+password auth with JWT (PBKDF2-SHA256 hashing, `Authorization: Bearer`), `daily_logs` CRUD with upsert by `(user_id, log_date)`, `weight_logs` CRUD with server-side BMI, `GET /api/stats/summary` period aggregates (default window: last 30 days), JSON/CSV export (`/api/export`), CSV templates and partial CSV import (`/api/import`), the global `MAX_RECORDS_PER_USER` and `MAX_IMPORT_SIZE_KB` guardrails, Vitest coverage for auth, isolation, guardrails, and transfer, a Vue 3 frontend shell with login/register, a "Today" dashboard (daily log upsert, weight logging, stats summary, CSV/JSON transfer), pt-PT/en i18n dictionaries, Vue Router with auth guard, a typed API client with Bearer auth and 401 handling, a Vite dev proxy to the Worker, and a GitHub Actions CI workflow (backend typecheck+tests, frontend build).
+- Implemented: monorepo scaffold, D1 schema migrations `0001` + `0002` (alpha `daily_logs` columns and `UNIQUE(user_id, log_date)`), a minimal public health check, email+password auth with JWT (PBKDF2-SHA256 hashing, `Authorization: Bearer`), `daily_logs` CRUD with upsert by `(user_id, log_date)`, `weight_logs` CRUD with server-side BMI, `GET /api/stats/summary` period aggregates (default window: last 30 days), JSON/CSV export (`/api/export`), CSV templates and partial CSV import (`/api/import`), the global `MAX_RECORDS_PER_USER` and `MAX_IMPORT_SIZE_KB` guardrails, Vitest coverage for auth, isolation, guardrails, and transfer, a Vue 3 frontend with login/register, a focused `/` entry view (daily log upsert with date picker for backfill, plus weight logging), dedicated `/history` (browse and delete records), `/stats`, `/data` (CSV/JSON transfer) and `/settings` views, pt-PT/en i18n dictionaries, Vue Router with auth guard and top/bottom navigation, a typed API client with Bearer auth and 401 handling, a Vite dev proxy to the Worker, and a GitHub Actions CI workflow (backend typecheck+tests, frontend build).
 - Not implemented yet: realtime sync, PWA installability, and the remaining alpha screens as dedicated routes (`/history`, `/settings`).
 - Closed decisions: `bmi` is computed server-side on write and persisted in `weight_logs.bmi` (never accepted from clients, never exported to CSV); `PATCH /api/daily-logs/:id` cannot change `log_date`; `POST /api/daily-logs` updates only the fields sent; `junk_intake` is a NOT NULL 0/1 flag; JWT logout is client-side only (stateless tokens, no blocklist); CSV export with `module=all` emits sectioned CSV (`# module=` markers); weight CSV duplicates are exact `measured_at` + `weight_kg` matches counted as skipped.
 - Every security statement in this document is therefore an alpha requirement to verify, not a current guarantee.
@@ -236,14 +236,14 @@ All endpoints except auth registration/login must require a valid JWT and derive
 
 ## Frontend shape
 
-Recommended alpha screens:
+Implemented alpha screens:
 
-- `/login`
-- `/register`
-- `/today`
-- `/history`
-- `/stats`
-- `/settings` or `/account` with export/import actions
+- `/login` (register is a mode of the same screen)
+- `/` — focused entry view: fill/update the day's basic data (daily log with date picker, weight)
+- `/history` — browse and delete records from the last 90 days; editing a daily log jumps back to `/?date=`
+- `/stats` — period aggregates
+- `/data` — CSV/JSON import and export
+- `/settings` — account and language preferences
 
 Recommended frontend structure:
 
