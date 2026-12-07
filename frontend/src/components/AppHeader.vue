@@ -2,6 +2,8 @@
 import { useRouter } from "vue-router";
 import { clearToken } from "../api";
 import { t, locale, setLocale, type Locale } from "../i18n";
+import AppIcon from "./AppIcon.vue";
+import KoraMark from "./KoraMark.vue";
 
 const router = useRouter();
 
@@ -12,29 +14,20 @@ function logout() {
 </script>
 
 <template>
-  <header class="sticky top-0 z-10 bg-white/80 dark:bg-neutral-900/80 backdrop-blur border-b border-neutral-200 dark:border-neutral-700">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+  <header class="sticky top-0 z-10 border-b border-line bg-canvas/85 backdrop-blur-md">
+    <div class="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
       <div class="flex items-center gap-2.5">
-        <span class="w-8 h-8 rounded-xl bg-teal-600 text-white grid place-items-center font-bold text-sm">
-          K
-        </span>
-        <span class="font-semibold tracking-tight">{{ t("appName") }}</span>
+        <KoraMark :size="34" />
+        <span class="font-display text-xl font-bold tracking-tight text-ink">{{ t("appName") }}</span>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-1.5">
         <label class="sr-only" for="locale-select">{{ t("language") }}</label>
-        <select
-          id="locale-select"
-          :value="locale"
-          class="!py-1.5 text-sm"
-          @change="setLocale(($event.target as HTMLSelectElement).value as Locale)"
-        >
+        <select id="locale-select" :value="locale" class="!border-transparent !bg-transparent !py-1.5 text-sm font-semibold" @change="setLocale(($event.target as HTMLSelectElement).value as Locale)">
           <option value="pt-PT">PT</option>
           <option value="en">EN</option>
         </select>
-        <button
-          class="text-sm px-3 py-1.5 rounded-lg border border-neutral-300 dark:border-neutral-600 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition"
-          @click="logout"
-        >
+        <button class="btn btn-ghost btn-sm" @click="logout">
+          <AppIcon name="logout" :size="16" />
           {{ t("logout") }}
         </button>
       </div>

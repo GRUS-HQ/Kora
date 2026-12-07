@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { ref, useId } from "vue";
+import AppIcon from "./AppIcon.vue";
 
 defineProps<{
 	title: string;
@@ -7,25 +8,27 @@ defineProps<{
 }>();
 
 const open = ref(true);
+const bodyId = useId();
 </script>
 
 <template>
-  <section class="bg-white dark:bg-neutral-800 rounded-2xl border border-neutral-200 dark:border-neutral-700 shadow-sm">
-    <header class="flex items-start justify-between gap-3 px-5 pt-4 pb-3">
-      <div>
-        <h2 class="font-semibold text-neutral-900 dark:text-neutral-100">{{ title }}</h2>
-        <p v-if="subtitle" class="text-xs text-neutral-500 mt-0.5">{{ subtitle }}</p>
+  <section class="card">
+    <header class="flex items-start justify-between gap-3 px-5 pt-5 sm:px-6" :class="open ? 'pb-4' : 'pb-5'">
+      <div class="min-w-0">
+        <h2 class="font-display text-lg font-semibold leading-snug tracking-tight text-ink">{{ title }}</h2>
+        <p v-if="subtitle" class="mt-0.5 max-w-prose text-sm text-ink-2">{{ subtitle }}</p>
       </div>
       <button
-        class="text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 transition text-lg leading-none px-1"
+        class="-mr-1.5 -mt-1 grid size-9 shrink-0 place-items-center rounded-full text-ink-3 transition hover:bg-sunken hover:text-ink"
         :aria-label="open ? 'Collapse' : 'Expand'"
         :aria-expanded="open"
+        :aria-controls="bodyId"
         @click="open = !open"
       >
-        {{ open ? "−" : "+" }}
+        <AppIcon name="chevron" :size="18" class="transition-transform duration-200" :class="open ? 'rotate-180' : ''" />
       </button>
     </header>
-    <div v-show="open" class="px-5 pb-5">
+    <div v-show="open" :id="bodyId" class="px-5 pb-5 sm:px-6 sm:pb-6">
       <slot />
     </div>
   </section>
