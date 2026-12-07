@@ -12,7 +12,15 @@ function daysAgo(n: number): string {
 	return isoDate(new Date(Date.now() - n * 86_400_000));
 }
 
-const days = ref<7 | 30>(7);
+const PERIODS = [
+	{ days: 7, labelKey: "period7" },
+	{ days: 30, labelKey: "period30" },
+	{ days: 90, labelKey: "periodQuarter" },
+	{ days: 180, labelKey: "periodSemester" },
+	{ days: 365, labelKey: "periodAnnual" },
+] as const;
+
+const days = ref<number>(7);
 const stats = ref<StatsSummary | null>(null);
 const loading = ref(false);
 const error = ref(false);
@@ -82,14 +90,15 @@ void load();
   <SectionCard :title="t('stats')">
     <div class="space-y-5">
       <div class="flex items-center justify-between gap-3">
-        <div class="segmented" role="group" :aria-label="t('stats')">
+        <div class="segmented max-w-full overflow-x-auto" role="group" :aria-label="t('stats')">
           <button
-            v-for="d in [7, 30] as const"
-            :key="d"
-            :aria-pressed="days === d"
-            @click="days = d; load()"
+            v-for="p in PERIODS"
+            :key="p.days"
+            :aria-pressed="days === p.days"
+            class="whitespace-nowrap"
+            @click="days = p.days; load()"
           >
-            {{ d === 7 ? t("period7") : t("period30") }}
+            {{ t(p.labelKey) }}
           </button>
         </div>
         <button
