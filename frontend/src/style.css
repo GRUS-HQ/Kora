@@ -1,36 +1,521 @@
+@import "@fontsource-variable/figtree";
+@import "@fontsource-variable/bricolage-grotesque";
 @import "tailwindcss";
 
-@theme {
-  --font-sans: "Inter", system-ui, "Segoe UI", Roboto, sans-serif;
-}
-
+/* ------------------------------------------------------------------ */
+/* Design tokens                                                       */
+/* Semantic CSS variables switch with the OS colour scheme, so the     */
+/* components never need per-element `dark:` variants.                  */
+/* ------------------------------------------------------------------ */
 :root {
-  --sans: var(--font-sans);
-  line-height: 150%;
   color-scheme: light dark;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
 
-body {
-  margin: 0;
-  background-color: var(--color-neutral-100, #f5f5f5);
+  --canvas: #edf1ee;
+  --surface: #ffffff;
+  --sunken: #f3f6f4;
+  --line: #dbe3df;
+  --line-strong: #c3cfc9;
+
+  --ink: #0e221d;
+  --ink-2: #4a5f58;
+  --ink-3: #6f827b;
+
+  --brand: #0b7a68;
+  --brand-strong: #095f51;
+  --brand-soft: #dcf1ec;
+  --on-brand: #ffffff;
+
+  --danger: #b3382c;
+  --danger-soft: #fbe9e6;
+
+  --panel: #0f2b25;
+  --on-panel: #e8f3ef;
+
+  /* One accent per tracked metric: colour carries meaning, chrome stays quiet. */
+  --m-wake: #b97a0a;
+  --m-sleep: #5656d4;
+  --m-water: #0a7fc0;
+  --m-steps: #228a4c;
+  --m-exercise: #d4570f;
+  --m-study: #b0368f;
+  --m-screen: #566a7e;
+  --m-junk: #c0392f;
+
+  --shadow-card: 0 1px 0 rgb(14 34 29 / 0.04), 0 12px 32px -18px rgb(14 34 29 / 0.18);
 }
 
 @media (prefers-color-scheme: dark) {
-  body {
-    background-color: #171717;
+  :root {
+    --canvas: #0a110f;
+    --surface: #121b18;
+    --sunken: #0e1614;
+    --line: #223530;
+    --line-strong: #31483f;
+
+    --ink: #e6efeb;
+    --ink-2: #9db1a9;
+    --ink-3: #7f938b;
+
+    --brand: #36c4a4;
+    --brand-strong: #62d8bd;
+    --brand-soft: #12322b;
+    --on-brand: #03201a;
+
+    --danger: #ff8d7e;
+    --danger-soft: #35171a;
+
+    --m-wake: #f0bb55;
+    --m-sleep: #9d9df4;
+    --m-water: #5fbff2;
+    --m-steps: #62d28b;
+    --m-exercise: #ff9b62;
+    --m-study: #e785cd;
+    --m-screen: #a5b6c6;
+    --m-junk: #ff8f86;
+
+    --shadow-card: 0 1px 0 rgb(255 255 255 / 0.03), 0 16px 36px -20px rgb(0 0 0 / 0.7);
   }
 }
 
-/* Consistent form control styling across the app. */
-input:not([type="checkbox"]):not([type="radio"]),
-select,
-textarea {
-  @apply border border-neutral-300 dark:border-neutral-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500 transition;
+@theme inline {
+  --font-sans: "Figtree Variable", system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Figtree Variable", system-ui, sans-serif;
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-soft: var(--brand-soft);
+  --color-on-brand: var(--on-brand);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-panel: var(--panel);
+  --color-on-panel: var(--on-panel);
 }
 
-input[type="checkbox"],
-input[type="radio"] {
-  @apply w-4 h-4 accent-teal-600;
+/* ------------------------------------------------------------------ */
+/* Base                                                                */
+/* ------------------------------------------------------------------ */
+@layer base {
+  :root {
+    --sans: var(--font-sans);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--brand) 28%, transparent);
+  }
+
+  :where(a, button, select, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+
+  /* Form controls. Lives in @layer base so utilities and .tile-input can override it. */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  select,
+  textarea {
+    border: 1px solid var(--line-strong);
+    border-radius: 0.75rem;
+    background-color: var(--surface);
+    color: var(--ink);
+    padding: 0.625rem 0.875rem;
+    font: inherit;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+    outline: none;
+    transition:
+      border-color 0.15s,
+      box-shadow 0.15s,
+      background-color 0.15s;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--ink-3);
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):hover,
+  select:hover,
+  textarea:hover {
+    border-color: var(--ink-3);
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
+  select:focus,
+  textarea:focus {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand) 24%, transparent);
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 3.5rem;
+  }
+
+  select {
+    appearance: none;
+    padding-right: 2rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237f938b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.625rem center;
+    background-size: 1rem;
+    cursor: pointer;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    width: 1rem;
+    height: 1rem;
+    accent-color: var(--brand);
+  }
+
+  input:disabled,
+  select:disabled,
+  textarea:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Components                                                          */
+/* ------------------------------------------------------------------ */
+@layer components {
+  .font-display {
+    font-optical-sizing: auto;
+    font-variation-settings: "wdth" 100;
+  }
+
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Cards -------------------------------------------------------- */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--card-radius, 1.25rem);
+    box-shadow: var(--shadow-card);
+  }
+
+  /* Buttons ------------------------------------------------------ */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 1.25rem;
+    border-radius: 0.875rem;
+    border: 1px solid transparent;
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 0.15s,
+      border-color 0.15s,
+      color 0.15s,
+      transform 0.1s;
+  }
+  .btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: var(--brand);
+    color: var(--on-brand);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--brand-strong);
+  }
+
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--line-strong);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    background: var(--sunken);
+    border-color: var(--ink-3);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--ink-2);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--sunken);
+    color: var(--ink);
+  }
+
+  .btn-sm {
+    min-height: 2.25rem;
+    padding: 0 0.875rem;
+    font-size: 0.875rem;
+    border-radius: 0.75rem;
+  }
+
+  /* Form field (label above control) ------------------------------ */
+  .field-label {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+
+  /* Segmented control -------------------------------------------- */
+  .segmented {
+    display: inline-flex;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-radius: 0.875rem;
+    background: var(--sunken);
+    border: 1px solid var(--line);
+  }
+  .segmented > button {
+    min-height: 2rem;
+    padding: 0 0.875rem;
+    border: 0;
+    border-radius: 0.625rem;
+    background: transparent;
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color 0.15s,
+      color 0.15s;
+  }
+  .segmented > button:hover {
+    color: var(--ink);
+  }
+  .segmented > button[aria-pressed="true"] {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow:
+      0 1px 2px rgb(14 34 29 / 0.12),
+      0 0 0 1px var(--line);
+  }
+
+  /* Metric tiles: the inputs of the daily log -------------------- */
+  .tile {
+    --accent: var(--brand);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    padding: 0.875rem 1rem 0.75rem;
+    border-radius: 1.125rem;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    cursor: text;
+    transition:
+      border-color 0.15s,
+      box-shadow 0.15s,
+      background-color 0.2s;
+  }
+  .tile:hover {
+    border-color: color-mix(in oklab, var(--accent) 45%, var(--line));
+  }
+  .tile:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 24%, transparent);
+  }
+  .tile[data-filled="true"] {
+    background: color-mix(in oklab, var(--accent) 8%, var(--surface));
+    border-color: color-mix(in oklab, var(--accent) 38%, var(--line));
+  }
+  .tile-head {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-width: 0;
+  }
+  .tile-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 1.875rem;
+    height: 1.875rem;
+    border-radius: 0.625rem;
+    color: var(--accent);
+    background: color-mix(in oklab, var(--accent) 15%, transparent);
+  }
+  .tile-label {
+    min-width: 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--ink-2);
+  }
+  .tile-body {
+    display: flex;
+    align-items: baseline;
+    gap: 0.375rem;
+    min-width: 0;
+  }
+  .tile-unit {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+  input.tile-input {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    appearance: textfield;
+    -moz-appearance: textfield;
+  }
+  input.tile-input:hover,
+  input.tile-input:focus {
+    border: 0;
+    box-shadow: none;
+  }
+  input.tile-input::-webkit-outer-spin-button,
+  input.tile-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input.tile-input::placeholder {
+    color: var(--line-strong);
+    opacity: 1;
+  }
+  /* Where supported, size the number to its content so the unit sits right next to it. */
+  @supports (field-sizing: content) {
+    input.tile-input[type="number"] {
+      field-sizing: content;
+      width: auto;
+      min-width: 1ch;
+      max-width: 100%;
+    }
+  }
+  input.tile-input::-webkit-calendar-picker-indicator {
+    opacity: 0.55;
+    cursor: pointer;
+  }
+
+  /* Switch (junk intake) ----------------------------------------- */
+  input.switch {
+    appearance: none;
+    -webkit-appearance: none;
+    flex: none;
+    position: relative;
+    width: 2.75rem;
+    height: 1.625rem;
+    margin: 0;
+    border-radius: 999px;
+    background: var(--line-strong);
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+  input.switch::before {
+    content: "";
+    position: absolute;
+    top: 0.1875rem;
+    left: 0.1875rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+    transition: transform 0.2s;
+  }
+  input.switch:checked {
+    background: var(--accent, var(--brand));
+  }
+  input.switch:checked::before {
+    transform: translateX(1.125rem);
+  }
+  input.switch:focus-visible {
+    outline: 2px solid var(--accent, var(--brand));
+    outline-offset: 3px;
+  }
+
+  /* Inline status messages --------------------------------------- */
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .status-ok {
+    color: var(--brand);
+  }
+  .status-error {
+    color: var(--danger);
+  }
+}
+
+/* Metric colours tuned for the always-dark brand panel on the login screen. */
+.on-dark-metrics {
+  --m-wake: #f0bb55;
+  --m-sleep: #9d9df4;
+  --m-water: #5fbff2;
+  --m-steps: #62d28b;
+  --m-exercise: #ff9b62;
+  --m-study: #e785cd;
+  --m-screen: #a5b6c6;
+  --m-junk: #ff8f86;
+}
+
+/* One-time entrance for the login ring: arcs light up in sequence. */
+@keyframes ring-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.ring-intro {
+  animation: ring-in 0.45s ease-out both;
+  animation-delay: calc(var(--i, 0) * 90ms + 120ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }

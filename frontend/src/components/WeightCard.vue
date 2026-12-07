@@ -3,6 +3,7 @@ import { ref } from "vue";
 import { api, type WeightLog } from "../api";
 import { t } from "../i18n";
 import SectionCard from "./SectionCard.vue";
+import AppIcon from "./AppIcon.vue";
 
 function isoDate(d: Date): string {
 	return d.toISOString().slice(0, 10);
@@ -55,45 +56,54 @@ void loadLatest();
 
 <template>
   <SectionCard :title="t('weight')">
-    <div class="space-y-4">
-      <div v-if="loading" class="text-sm text-neutral-400 animate-pulse">…</div>
-      <div v-else-if="latest" class="flex items-baseline gap-3">
-        <span class="text-3xl font-semibold tracking-tight">{{ latest.weight_kg }}</span>
-        <span class="text-sm text-neutral-500">kg</span>
-        <span v-if="latest.bmi !== null" class="text-sm text-neutral-500">
-          · {{ t("bmi") }} {{ latest.bmi }}
-        </span>
-        <span class="ml-auto text-xs text-neutral-400">{{ latest.measured_at.slice(0, 10) }}</span>
+    <div class="space-y-5">
+      <!-- Latest measurement -->
+      <div v-if="loading" class="h-[4.75rem] animate-pulse rounded-2xl bg-sunken" />
+      <div v-else-if="latest" class="rounded-2xl bg-sunken px-4 py-3.5 ring-1 ring-line">
+        <p class="text-sm font-semibold text-ink-2">{{ t("latestWeight") }}</p>
+        <div class="mt-1 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+          <p class="flex items-baseline gap-1.5">
+            <span class="num font-display text-5xl font-semibold leading-none tracking-tight text-ink">{{ latest.weight_kg }}</span>
+            <span class="text-lg font-semibold text-ink-3">kg</span>
+          </p>
+          <div class="flex items-center gap-2 pb-0.5">
+            <span v-if="latest.bmi !== null" class="num rounded-full bg-surface px-2.5 py-1 text-xs font-bold text-ink ring-1 ring-line-strong">
+              {{ t("bmi") }} {{ latest.bmi }}
+            </span>
+            <span class="num text-sm text-ink-2">{{ latest.measured_at.slice(0, 10) }}</span>
+          </div>
+        </div>
       </div>
-      <p v-else class="text-sm text-neutral-500">—</p>
-
-      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        <label class="text-xs font-medium text-neutral-500 dark:text-neutral-400">
-          {{ t("weightKg") }}
-          <input v-model.number="form.weight_kg" type="number" step="0.1" min="1" inputmode="decimal" class="mt-1 w-full" />
-        </label>
-        <label class="text-xs font-medium text-neutral-500 dark:text-neutral-400">
-          {{ t("logDate") }}
-          <input v-model="form.measured_at" type="date" :max="today" class="mt-1 w-full" />
-        </label>
-        <label class="text-xs font-medium text-neutral-500 dark:text-neutral-400 col-span-2 sm:col-span-1">
-          {{ t("notes") }}
-          <input v-model="form.note" type="text" class="mt-1 w-full" />
-        </label>
+      <div v-else class="rounded-2xl border border-dashed border-line-strong px-4 py-3.5">
+        <p class="num font-display text-5xl font-semibold leading-none text-line-strong" aria-label="—">—</p>
       </div>
 
-      <div class="flex items-center gap-3">
-        <button
-          :disabled="saving || form.weight_kg === null"
-          class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium disabled:opacity-50 transition"
-          @click="save"
-        >
+      <!-- New measurement -->
+      <div class="grid grid-cols-2 gap-3">
+        <label class="block">
+          <span class="field-label mb-1.5">{{ t("weightKg") }}</span>
+          <input v-model.number="form.weight_kg" type="number" step="0.1" min="1" inputmode="decimal" class="w-full" />
+        </label>
+        <label class="block">
+          <span class="field-label mb-1.5">{{ t("logDate") }}</span>
+          <input v-model="form.measured_at" type="date" :max="today" class="w-full" />
+        </label>
+        <label class="col-span-2 block">
+          <span class="field-label mb-1.5">{{ t("notes") }}</span>
+          <input v-model="form.note" type="text" class="w-full" />
+        </label>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-3">
+        <button :disabled="saving || form.weight_kg === null" class="btn btn-primary w-full sm:w-auto" @click="save">
           {{ t("addWeight") }}
         </button>
-        <span v-if="status === 'saved'" class="text-sm text-teal-600 dark:text-teal-400">
+        <span v-if="status === 'saved'" role="status" class="status status-ok">
+          <AppIcon name="check" :size="16" />
           {{ t("saved") }}
         </span>
-        <span v-if="status === 'error'" class="text-sm text-red-600">
+        <span v-if="status === 'error'" role="alert" class="status status-error">
+          <AppIcon name="alert" :size="16" />
           {{ t("saveError") }}
         </span>
       </div>

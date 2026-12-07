@@ -7,13 +7,13 @@ import TransferCard from "../components/TransferCard.vue";
 </script>
 
 <template>
-  <div class="min-h-dvh bg-neutral-100 dark:bg-neutral-900">
+  <div class="min-h-dvh bg-canvas">
     <AppHeader />
-    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-5">
-      <div class="grid gap-5 lg:grid-cols-2">
-        <DailyLogCard class="lg:col-span-2" />
-        <WeightCard />
-        <StatsCard />
+    <main class="mx-auto max-w-5xl space-y-4 px-4 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-5 sm:space-y-6 sm:px-6 sm:pt-8">
+      <div class="grid gap-4 sm:gap-6 lg:grid-cols-5">
+        <DailyLogCard class="lg:col-span-5" style="--card-radius: 1.75rem" />
+        <WeightCard class="lg:col-span-2" />
+        <StatsCard class="lg:col-span-3" />
       </div>
       <TransferCard />
     </main>

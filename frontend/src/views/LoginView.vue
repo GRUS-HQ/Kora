@@ -3,6 +3,10 @@ import { ref } from "vue";
 import { useRouter } from "vue-router";
 import { api, setToken, ApiError } from "../api";
 import { t, locale, setLocale, type Locale } from "../i18n";
+import AppIcon from "../components/AppIcon.vue";
+import DayRing from "../components/DayRing.vue";
+import KoraMark from "../components/KoraMark.vue";
+import { METRICS, stripUnit } from "../metrics";
 
 const router = useRouter();
 const mode = ref<"login" | "register">("login");
@@ -41,25 +45,46 @@ async function submit() {
 		loading.value = false;
 	}
 }
+
+// ---- Presentation only ----
+const ringSegments = METRICS.map((m) => ({ key: m.field, color: m.color, filled: true }));
 </script>
 
 <template>
-  <div class="min-h-dvh bg-gradient-to-b from-teal-50 via-neutral-100 to-neutral-100 dark:from-neutral-950 dark:via-neutral-900 dark:to-neutral-900 flex flex-col items-center justify-center px-4 py-10">
-    <div class="w-full max-w-sm">
-      <div class="flex items-center justify-between mb-6">
-        <div class="flex items-center gap-2.5">
-          <span class="w-9 h-9 rounded-xl bg-teal-600 text-white grid place-items-center font-bold">
-            K
-          </span>
-          <div>
-            <div class="font-semibold text-lg leading-tight">{{ t("appName") }}</div>
-            <div class="text-xs text-neutral-500">{{ t("tagline") }}</div>
-          </div>
+  <div class="grid min-h-dvh bg-canvas lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+    <!-- Brand panel (desktop) -->
+    <aside class="on-dark-metrics relative hidden flex-col justify-between overflow-hidden bg-panel p-12 text-on-panel lg:flex xl:p-16">
+      <div class="flex items-center gap-3">
+        <KoraMark :size="40" />
+        <span class="font-display text-2xl font-bold tracking-tight">{{ t("appName") }}</span>
+      </div>
+
+      <div>
+        <DayRing :segments="ringSegments" :size="232" :stroke-width="9" intro />
+        <p class="mt-10 max-w-md font-display text-5xl font-semibold leading-[1.05] tracking-tight">
+          {{ t("tagline") }}
+        </p>
+      </div>
+
+      <ul class="grid max-w-md grid-cols-2 gap-x-6 gap-y-3 text-sm font-medium text-on-panel/80">
+        <li v-for="m in METRICS" :key="m.field" class="flex items-center gap-2.5">
+          <span class="size-2.5 rounded-full" :style="{ background: m.color }" aria-hidden="true" />
+          {{ stripUnit(t(m.labelKey)) }}
+        </li>
+      </ul>
+    </aside>
+
+    <!-- Form -->
+    <main class="flex flex-col px-5 py-5 sm:px-10 sm:py-8">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5 lg:invisible">
+          <KoraMark :size="34" />
+          <span class="font-display text-xl font-bold tracking-tight text-ink">{{ t("appName") }}</span>
         </div>
         <select
           :value="locale"
           :aria-label="t('language')"
-          class="!py-1.5 text-sm"
+          class="!py-1.5 text-sm font-semibold"
           @change="setLocale(($event.target as HTMLSelectElement).value as Locale)"
         >
           <option value="pt-PT">PT</option>
@@ -67,92 +92,83 @@ async function submit() {
         </select>
       </div>
 
-      <form
-        class="bg-white dark:bg-neutral-800 rounded-2xl border border-neutral-200 dark:border-neutral-700 shadow-sm p-6 space-y-4"
-        @submit.prevent="submit"
-      >
-        <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-neutral-100 dark:bg-neutral-700/60">
-          <button
-            type="button"
-            class="py-2 rounded-lg text-sm font-medium transition"
-            :class="mode === 'login' ? 'bg-white dark:bg-neutral-800 shadow-sm' : 'text-neutral-500'"
-            @click="mode = 'login'"
-          >
-            {{ t("login") }}
-          </button>
-          <button
-            type="button"
-            class="py-2 rounded-lg text-sm font-medium transition"
-            :class="mode === 'register' ? 'bg-white dark:bg-neutral-800 shadow-sm' : 'text-neutral-500'"
-            @click="mode = 'register'"
-          >
-            {{ t("register") }}
-          </button>
+      <div class="flex flex-1 items-center justify-center py-8">
+        <div class="w-full max-w-sm">
+          <h1 class="sr-only">{{ t("appName") }}</h1>
+          <p class="mb-6 text-center font-display text-2xl font-semibold leading-tight tracking-tight text-ink lg:hidden">
+            {{ t("tagline") }}
+          </p>
+
+          <form class="card space-y-5 p-6 sm:p-7" style="--card-radius: 1.5rem" @submit.prevent="submit">
+            <div class="segmented grid w-full grid-cols-2" role="group">
+              <button type="button" :aria-pressed="mode === 'login'" @click="mode = 'login'">
+                {{ t("login") }}
+              </button>
+              <button type="button" :aria-pressed="mode === 'register'" @click="mode = 'register'">
+                {{ t("register") }}
+              </button>
+            </div>
+
+            <label class="block">
+              <span class="field-label mb-1.5">{{ t("email") }}</span>
+              <input
+                v-model="email"
+                name="email"
+                type="email"
+                required
+                autocomplete="email"
+                inputmode="email"
+                autocapitalize="none"
+                spellcheck="false"
+                placeholder="voce@exemplo.com"
+                class="w-full !py-2.5"
+              />
+            </label>
+
+            <label class="block">
+              <span class="field-label mb-1.5">{{ t("password") }}</span>
+              <input
+                v-model="password"
+                name="password"
+                type="password"
+                required
+                minlength="8"
+                :autocomplete="mode === 'register' ? 'new-password' : 'current-password'"
+                class="w-full !py-2.5"
+              />
+            </label>
+
+            <label v-if="mode === 'register'" class="block">
+              <span class="field-label mb-1.5">
+                {{ t("heightCm") }} <span class="font-normal text-ink-3">({{ t("optional") }})</span>
+              </span>
+              <input
+                v-model.number="heightCm"
+                name="height_cm"
+                type="number"
+                min="50"
+                max="250"
+                step="0.1"
+                inputmode="decimal"
+                class="w-full !py-2.5"
+              />
+            </label>
+
+            <p
+              v-if="error"
+              role="alert"
+              class="flex items-start gap-2 rounded-xl bg-danger-soft px-3.5 py-2.5 text-sm font-medium text-danger"
+            >
+              <AppIcon name="alert" :size="16" class="mt-0.5 shrink-0" />
+              {{ error }}
+            </p>
+
+            <button type="submit" :disabled="loading" :aria-busy="loading" class="btn btn-primary w-full">
+              {{ loading ? "…" : mode === "login" ? t("login") : t("register") }}
+            </button>
+          </form>
         </div>
-
-        <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300">
-          {{ t("email") }}
-          <input
-            v-model="email"
-            name="email"
-            type="email"
-            required
-            autocomplete="email"
-            inputmode="email"
-            autocapitalize="none"
-            spellcheck="false"
-            placeholder="voce@exemplo.com"
-            class="mt-1.5 w-full"
-          />
-        </label>
-
-        <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300">
-          {{ t("password") }}
-          <input
-            v-model="password"
-            name="password"
-            type="password"
-            required
-            minlength="8"
-            :autocomplete="mode === 'register' ? 'new-password' : 'current-password'"
-            class="mt-1.5 w-full"
-          />
-        </label>
-
-        <label v-if="mode === 'register'" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300">
-          {{ t("heightCm") }} <span class="text-neutral-400 font-normal">({{ t("optional") }})</span>
-          <input
-            v-model.number="heightCm"
-            name="height_cm"
-            type="number"
-            min="50"
-            max="250"
-            step="0.1"
-            inputmode="decimal"
-            class="mt-1.5 w-full"
-          />
-        </label>
-
-        <p
-          v-if="error"
-          role="alert"
-          class="text-sm text-red-600 bg-red-50 dark:bg-red-950/40 rounded-lg px-3 py-2"
-        >
-          {{ error }}
-        </p>
-
-        <button
-          type="submit"
-          :disabled="loading"
-          class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium disabled:opacity-50 transition"
-        >
-          {{ loading ? "…" : mode === "login" ? t("login") : t("register") }}
-        </button>
-      </form>
-
-      <p class="mt-6 text-center text-xs text-neutral-400">
-        {{ t("tagline") }}
-      </p>
-    </div>
+      </div>
+    </main>
   </div>
 </template>
