@@ -9,4 +9,10 @@ export default defineConfig({
     apply: 'serve',
   },
   plugins: [vue(), tailwindcss()],
+  server: {
+    proxy: {
+      // Forward API calls to the local Wrangler dev server.
+      '/api': 'http://localhost:8787',
+    },
+  },
 })
