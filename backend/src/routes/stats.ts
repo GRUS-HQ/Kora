@@ -84,7 +84,8 @@ statsRoutes.get("/summary", authMiddleware, async (c) => {
 	const daily = await db
 		.prepare(
 			`SELECT COUNT(*) AS days_logged,
-				AVG(sleep_hours) AS avg_sleep_hours,
+				AVG(CASE WHEN sleep_hours IS NULL AND sleep_minutes IS NULL THEN NULL
+					ELSE COALESCE(sleep_hours, 0) + COALESCE(sleep_minutes, 0) / 60.0 END) AS avg_sleep_hours,
 				SUM(water_ml) AS total_water_ml,
 				SUM(steps) AS total_steps,
 				SUM(exercise_min) AS total_exercise_min,

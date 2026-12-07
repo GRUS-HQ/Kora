@@ -13,6 +13,7 @@ const DAILY_LOG_COLUMNS = [
 	"log_date",
 	"wake_time",
 	"sleep_hours",
+	"sleep_minutes",
 	"sleep_quality",
 	"energy_level",
 	"water_ml",
@@ -26,7 +27,7 @@ const DAILY_LOG_COLUMNS = [
 
 const WEIGHT_LOG_COLUMNS = ["measured_at", "weight_kg", "note"] as const;
 
-const DAILY_LOG_SELECT = `id, log_date, wake_time, sleep_hours, sleep_quality,
+const DAILY_LOG_SELECT = `id, log_date, wake_time, sleep_hours, sleep_minutes, sleep_quality,
 	energy_level, water_ml, exercise_min, study_min, steps, screen_hours,
 	junk_intake, notes, created_at, updated_at`;
 
@@ -219,6 +220,7 @@ function coerceDailyValue(name: FieldName, value: unknown): unknown {
 	if (value === null) return null;
 	const numeric: FieldName[] = [
 		"sleep_hours",
+		"sleep_minutes",
 		"sleep_quality",
 		"energy_level",
 		"water_ml",
@@ -327,10 +329,10 @@ async function importDailyLogs(
 		await db
 			.prepare(
 				`INSERT INTO daily_logs (
-					id, user_id, log_date, wake_time, sleep_hours, sleep_quality,
+					id, user_id, log_date, wake_time, sleep_hours, sleep_minutes, sleep_quality,
 					energy_level, water_ml, exercise_min, study_min, steps,
 					screen_hours, junk_intake, notes, created_at, updated_at
-				) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+				) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 			)
 			.bind(
 				id,
@@ -338,6 +340,7 @@ async function importDailyLogs(
 				logDate,
 				f.wake_time ?? null,
 				f.sleep_hours ?? null,
+				f.sleep_minutes ?? null,
 				f.sleep_quality ?? null,
 				f.energy_level ?? null,
 				f.water_ml ?? null,

@@ -14,6 +14,7 @@ const logDate = ref(today);
 const emptyForm = () => ({
 	wake_time: "",
 	sleep_hours: null as number | null,
+	sleep_minutes: null as number | null,
 	water_ml: null as number | null,
 	steps: null as number | null,
 	exercise_min: null as number | null,
@@ -35,6 +36,7 @@ function fillFrom(log: DailyLog | null) {
 		? {
 				wake_time: log.wake_time ?? "",
 				sleep_hours: log.sleep_hours,
+				sleep_minutes: log.sleep_minutes,
 				water_ml: log.water_ml,
 				steps: log.steps,
 				exercise_min: log.exercise_min,
@@ -126,6 +128,10 @@ void loadDate(logDate.value);
         <label class="text-xs font-medium text-neutral-500 dark:text-neutral-400">
           {{ t("sleepHours") }}
           <input v-model.number="form.sleep_hours" type="number" step="0.5" min="0" max="24" inputmode="decimal" class="mt-1 w-full" />
+        </label>
+        <label class="text-xs font-medium text-neutral-500 dark:text-neutral-400">
+          {{ t("sleepMinutes") }}
+          <input v-model.number="form.sleep_minutes" type="number" step="1" min="0" max="59" inputmode="numeric" class="mt-1 w-full" />
         </label>
         <label class="text-xs font-medium text-neutral-500 dark:text-neutral-400">
           {{ t("waterMl") }}

@@ -9,7 +9,7 @@ const EXPORT_URL = `${API}/api/export`;
 const IMPORT_URL = `${API}/api/import`;
 
 const DAILY_HEADER =
-	"log_date,wake_time,sleep_hours,sleep_quality,energy_level,water_ml,exercise_min,study_min,steps,screen_hours,junk_intake,notes";
+	"log_date,wake_time,sleep_hours,sleep_minutes,sleep_quality,energy_level,water_ml,exercise_min,study_min,steps,screen_hours,junk_intake,notes";
 const WEIGHT_HEADER = "measured_at,weight_kg,note";
 
 function getExport(token: string, query: string) {
@@ -131,9 +131,9 @@ describe("csv import", () => {
 		const { token } = await registerAndLogin();
 		const csv = [
 			DAILY_HEADER,
-			"2026-10-01,07:00,7.5,,,2000,30,60,8000,3,0,ok",
-			"not-a-date,,,,,,,,,,,bad row",
-			"2026-10-02,,6,,,,1000,,,5000,,1,junk day",
+			"2026-10-01,07:00,7.5,,,,2000,30,60,8000,3,0,ok",
+			"not-a-date,,,,,,,,,,,,bad row",
+			"2026-10-02,,6,45,,,1000,,,5000,,1,junk day",
 		].join("\n");
 		const res = await postImport(token, "daily_logs", csv);
 		expect(res.status).toBe(200);
@@ -156,7 +156,7 @@ describe("csv import", () => {
 
 	it("upserts daily_logs on reimport without duplicating", async () => {
 		const { token } = await registerAndLogin();
-		const csv = `${DAILY_HEADER}\n2026-10-05,08:00,7,,,,,,,,,`;
+		const csv = `${DAILY_HEADER}\n2026-10-05,08:00,7,,,,,,,,,,`;
 		const first = await postImport(token, "daily_logs", csv);
 		expect(((await first.json()) as { imported: number }).imported).toBe(1);
 
@@ -194,7 +194,7 @@ describe("csv import", () => {
 
 	it("rejects oversized imports with 413", async () => {
 		const { token } = await registerAndLogin();
-		const big = `${DAILY_HEADER}\n2026-10-01,,,,,,,,,,,${"x".repeat(70 * 1024)}`;
+		const big = `${DAILY_HEADER}\n2026-10-01,,,,,,,,,,,,${"x".repeat(70 * 1024)}`;
 		const res = await postImport(token, "daily_logs", big);
 		expect(res.status).toBe(413);
 	});
@@ -243,7 +243,7 @@ describe("transfer isolation", () => {
 		expect(bodyB.weight_logs).toHaveLength(0);
 
 		// User B imports their own data; user A's export stays untouched.
-		await postImport(userB.token, "daily_logs", `${DAILY_HEADER}\n2026-10-09,,,,,,,,,,,`);
+		await postImport(userB.token, "daily_logs", `${DAILY_HEADER}\n2026-10-09,,,,,,,,,,,,`);
 		const exportA = await getExport(userA.token, "format=json");
 		const bodyA = (await exportA.json()) as { daily_logs: { log_date: string }[] };
 		expect(bodyA.daily_logs.map((l) => l.log_date)).toEqual(["2026-11-01"]);

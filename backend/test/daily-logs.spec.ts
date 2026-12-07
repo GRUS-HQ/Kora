@@ -36,7 +36,8 @@ describe("daily-logs", () => {
 		const res = await postLog(token, {
 			log_date: "2026-12-01",
 			wake_time: "07:30",
-			sleep_hours: 7.5,
+			sleep_hours: 7,
+			sleep_minutes: 30,
 			water_ml: 2000,
 			steps: 8500,
 			junk_intake: 1,
@@ -47,6 +48,8 @@ describe("daily-logs", () => {
 		expect(log.id).toBeTruthy();
 		expect(log.log_date).toBe("2026-12-01");
 		expect(log.wake_time).toBe("07:30");
+		expect(log.sleep_hours).toBe(7);
+		expect(log.sleep_minutes).toBe(30);
 		expect(log.junk_intake).toBe(1);
 		expect(log.created_at).toBeTruthy();
 		expect(log.updated_at).toBeTruthy();
@@ -115,6 +118,12 @@ describe("daily-logs", () => {
 		).toBe(422);
 		expect(
 			(await postLog(token, { log_date: "2026-12-04", steps: -5 })).status,
+		).toBe(422);
+		expect(
+			(await postLog(token, { log_date: "2026-12-04", sleep_minutes: 60 })).status,
+		).toBe(422);
+		expect(
+			(await postLog(token, { log_date: "2026-12-04", sleep_minutes: 7.5 })).status,
 		).toBe(422);
 		expect((await postLog(token, {})).status).toBe(422);
 	});
