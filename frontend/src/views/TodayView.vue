@@ -7,7 +7,7 @@ import TransferCard from "../components/TransferCard.vue";
 </script>
 
 <template>
-  <div class="min-h-screen bg-neutral-100 dark:bg-neutral-900">
+  <div class="min-h-dvh bg-neutral-100 dark:bg-neutral-900">
     <AppHeader />
     <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-5">
       <div class="grid gap-5 lg:grid-cols-2">

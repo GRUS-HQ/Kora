@@ -8,9 +8,10 @@ function isoDate(d: Date): string {
 	return d.toISOString().slice(0, 10);
 }
 
+const today = isoDate(new Date());
 const latest = ref<WeightLog | null>(null);
 const loading = ref(true);
-const form = ref({ weight_kg: null as number | null, measured_at: isoDate(new Date()), note: "" });
+const form = ref({ weight_kg: null as number | null, measured_at: today, note: "" });
 const saving = ref(false);
 const status = ref<"idle" | "saved" | "error">("idle");
 
@@ -69,11 +70,11 @@ void loadLatest();
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
         <label class="text-xs font-medium text-neutral-500 dark:text-neutral-400">
           {{ t("weightKg") }}
-          <input v-model.number="form.weight_kg" type="number" step="0.1" min="0" class="mt-1 w-full" />
+          <input v-model.number="form.weight_kg" type="number" step="0.1" min="1" inputmode="decimal" class="mt-1 w-full" />
         </label>
         <label class="text-xs font-medium text-neutral-500 dark:text-neutral-400">
           {{ t("logDate") }}
-          <input v-model="form.measured_at" type="date" class="mt-1 w-full" />
+          <input v-model="form.measured_at" type="date" :max="today" class="mt-1 w-full" />
         </label>
         <label class="text-xs font-medium text-neutral-500 dark:text-neutral-400 col-span-2 sm:col-span-1">
           {{ t("notes") }}

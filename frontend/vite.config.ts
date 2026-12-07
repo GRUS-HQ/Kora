@@ -10,9 +10,12 @@ export default defineConfig({
   },
   plugins: [vue(), tailwindcss()],
   server: {
+    // Listen on all interfaces so the app can be opened from a phone on the LAN.
+    host: true,
     proxy: {
       // Forward API calls to the local Wrangler dev server.
-      '/api': 'http://localhost:8787',
+      // Override with KORA_API_ORIGIN if wrangler picks a different port.
+      '/api': process.env.KORA_API_ORIGIN ?? 'http://localhost:8787',
     },
   },
 })

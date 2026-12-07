@@ -97,7 +97,7 @@ void loadDate(logDate.value);
       <div class="flex flex-wrap items-center gap-3">
         <label class="text-xs font-medium text-neutral-500 dark:text-neutral-400">
           {{ t("logDate") }}
-          <input v-model="logDate" type="date" class="mt-1 block" />
+          <input v-model="logDate" type="date" :max="today" class="mt-1 block" />
         </label>
         <span
           v-if="logDate === today"
@@ -125,30 +125,30 @@ void loadDate(logDate.value);
         </label>
         <label class="text-xs font-medium text-neutral-500 dark:text-neutral-400">
           {{ t("sleepHours") }}
-          <input v-model.number="form.sleep_hours" type="number" step="0.5" min="0" max="24" class="mt-1 w-full" />
+          <input v-model.number="form.sleep_hours" type="number" step="0.5" min="0" max="24" inputmode="decimal" class="mt-1 w-full" />
         </label>
         <label class="text-xs font-medium text-neutral-500 dark:text-neutral-400">
           {{ t("waterMl") }}
-          <input v-model.number="form.water_ml" type="number" min="0" class="mt-1 w-full" />
+          <input v-model.number="form.water_ml" type="number" min="0" inputmode="numeric" class="mt-1 w-full" />
         </label>
         <label class="text-xs font-medium text-neutral-500 dark:text-neutral-400">
           {{ t("steps") }}
-          <input v-model.number="form.steps" type="number" min="0" class="mt-1 w-full" />
+          <input v-model.number="form.steps" type="number" min="0" inputmode="numeric" class="mt-1 w-full" />
         </label>
         <label class="text-xs font-medium text-neutral-500 dark:text-neutral-400">
           {{ t("exerciseMin") }}
-          <input v-model.number="form.exercise_min" type="number" min="0" class="mt-1 w-full" />
+          <input v-model.number="form.exercise_min" type="number" min="0" inputmode="numeric" class="mt-1 w-full" />
         </label>
         <label class="text-xs font-medium text-neutral-500 dark:text-neutral-400">
           {{ t("studyMin") }}
-          <input v-model.number="form.study_min" type="number" min="0" class="mt-1 w-full" />
+          <input v-model.number="form.study_min" type="number" min="0" inputmode="numeric" class="mt-1 w-full" />
         </label>
         <label class="text-xs font-medium text-neutral-500 dark:text-neutral-400">
           {{ t("screenHours") }}
-          <input v-model.number="form.screen_hours" type="number" step="0.25" min="0" class="mt-1 w-full" />
+          <input v-model.number="form.screen_hours" type="number" step="0.25" min="0" inputmode="decimal" class="mt-1 w-full" />
         </label>
-        <label class="text-xs font-medium text-neutral-500 dark:text-neutral-400 flex items-end gap-2 pb-2">
-          <input v-model="form.junk_intake" type="checkbox" class="!py-0" />
+        <label class="text-xs font-medium text-neutral-500 dark:text-neutral-400 flex items-center gap-2 self-end pb-2">
+          <input v-model="form.junk_intake" type="checkbox" />
           {{ t("junkIntake") }}
         </label>
       </div>

@@ -19,6 +19,7 @@ const open = ref(true);
       <button
         class="text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 transition text-lg leading-none px-1"
         :aria-label="open ? 'Collapse' : 'Expand'"
+        :aria-expanded="open"
         @click="open = !open"
       >
         {{ open ? "−" : "+" }}

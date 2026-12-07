@@ -47,6 +47,9 @@ const rows = computed(() => {
 		{ label: t("totalScreen"), value: fmt(d.total_screen_hours, " h") },
 		{ label: t("junkDays"), value: String(d.junk_days) },
 		{ label: t("latestWeight"), value: fmt(w.latest_kg, " kg") },
+		{ label: t("minWeight"), value: fmt(w.min_kg, " kg") },
+		{ label: t("maxWeight"), value: fmt(w.max_kg, " kg") },
+		{ label: t("avgWeight"), value: fmt(w.avg_kg, " kg") },
 		{ label: t("weightChange"), value: fmt(w.change_kg, " kg") },
 	];
 });
@@ -71,10 +74,19 @@ void load();
           >
             {{ d === 7 ? t("period7") : t("period30") }}
           </button>
+          <button
+            class="ml-auto text-xs px-3 py-1.5 rounded-full border border-neutral-300 dark:border-neutral-600 hover:bg-neutral-50 dark:hover:bg-neutral-700 transition disabled:opacity-50"
+            :disabled="loading"
+            :aria-label="t('refresh')"
+            :title="t('refresh')"
+            @click="load"
+          >
+            ↻
+          </button>
         </div>
 
         <div v-if="loading" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
-          <div v-for="i in 10" :key="i" class="h-16 rounded-xl bg-neutral-100 dark:bg-neutral-700 animate-pulse" />
+          <div v-for="i in 13" :key="i" class="h-16 rounded-xl bg-neutral-100 dark:bg-neutral-700 animate-pulse" />
         </div>
         <p v-else-if="error" class="text-sm text-red-600">{{ t("loadError") }}</p>
         <div v-else class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">

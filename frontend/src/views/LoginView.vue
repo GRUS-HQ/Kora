@@ -44,7 +44,7 @@ async function submit() {
 </script>
 
 <template>
-  <div class="min-h-screen bg-neutral-100 dark:bg-neutral-900 flex flex-col items-center justify-center px-4 py-10">
+  <div class="min-h-dvh bg-gradient-to-b from-teal-50 via-neutral-100 to-neutral-100 dark:from-neutral-950 dark:via-neutral-900 dark:to-neutral-900 flex flex-col items-center justify-center px-4 py-10">
     <div class="w-full max-w-sm">
       <div class="flex items-center justify-between mb-6">
         <div class="flex items-center gap-2.5">
@@ -94,9 +94,13 @@ async function submit() {
           {{ t("email") }}
           <input
             v-model="email"
+            name="email"
             type="email"
             required
             autocomplete="email"
+            inputmode="email"
+            autocapitalize="none"
+            spellcheck="false"
             placeholder="voce@exemplo.com"
             class="mt-1.5 w-full"
           />
@@ -106,10 +110,11 @@ async function submit() {
           {{ t("password") }}
           <input
             v-model="password"
+            name="password"
             type="password"
             required
             minlength="8"
-            autocomplete="current-password"
+            :autocomplete="mode === 'register' ? 'new-password' : 'current-password'"
             class="mt-1.5 w-full"
           />
         </label>
@@ -118,16 +123,19 @@ async function submit() {
           {{ t("heightCm") }} <span class="text-neutral-400 font-normal">({{ t("optional") }})</span>
           <input
             v-model.number="heightCm"
+            name="height_cm"
             type="number"
             min="50"
             max="250"
             step="0.1"
+            inputmode="decimal"
             class="mt-1.5 w-full"
           />
         </label>
 
         <p
           v-if="error"
+          role="alert"
           class="text-sm text-red-600 bg-red-50 dark:bg-red-950/40 rounded-lg px-3 py-2"
         >
           {{ error }}
