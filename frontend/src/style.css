@@ -426,6 +426,12 @@
       max-width: 100%;
     }
   }
+  /* Short numeric inputs used inside a combined duration tile (e.g. sleep h + min). */
+  input.tile-input.tile-input--short[type="number"] {
+    width: 2ch;
+    min-width: 2ch;
+    max-width: 3ch;
+  }
   input.tile-input::-webkit-calendar-picker-indicator {
     opacity: 0.55;
     cursor: pointer;

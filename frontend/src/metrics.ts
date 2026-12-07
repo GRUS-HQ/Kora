@@ -14,7 +14,6 @@ export interface MetricMeta {
 export const METRICS: MetricMeta[] = [
 	{ field: "wake_time", labelKey: "wakeTime", icon: "wake", color: "var(--m-wake)" },
 	{ field: "sleep_hours", labelKey: "sleepHours", icon: "sleep", color: "var(--m-sleep)" },
-	{ field: "sleep_minutes", labelKey: "sleepMinutes", icon: "sleep", color: "var(--m-sleep)" },
 	{ field: "water_ml", labelKey: "waterMl", icon: "water", color: "var(--m-water)" },
 	{ field: "steps", labelKey: "steps", icon: "steps", color: "var(--m-steps)" },
 	{ field: "exercise_min", labelKey: "exerciseMin", icon: "exercise", color: "var(--m-exercise)" },
