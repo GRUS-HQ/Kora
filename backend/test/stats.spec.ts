@@ -56,6 +56,7 @@ describe("stats summary", () => {
 		await postDaily(token, {
 			log_date: "2026-11-01",
 			sleep_hours: 6,
+			sleep_minutes: 30,
 			water_ml: 1000,
 			steps: 5000,
 			exercise_min: 30,
@@ -86,7 +87,7 @@ describe("stats summary", () => {
 		expect(stats.to).toBe("2026-11-30");
 
 		expect(stats.daily_logs.days_logged).toBe(2);
-		expect(stats.daily_logs.avg_sleep_hours).toBe(7);
+		expect(stats.daily_logs.avg_sleep_hours).toBe(7.25);
 		expect(stats.daily_logs.total_water_ml).toBe(3000);
 		expect(stats.daily_logs.total_steps).toBe(12000);
 		expect(stats.daily_logs.total_exercise_min).toBe(75);

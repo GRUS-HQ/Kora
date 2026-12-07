@@ -12,7 +12,7 @@ const MAX_NOTES_LENGTH = 10_000;
 const SCORE_MIN = 1;
 const SCORE_MAX = 5;
 
-const SELECT_COLUMNS = `id, log_date, wake_time, sleep_hours, sleep_quality,
+const SELECT_COLUMNS = `id, log_date, wake_time, sleep_hours, sleep_minutes, sleep_quality,
 	energy_level, water_ml, exercise_min, study_min, steps, screen_hours,
 	junk_intake, notes, created_at, updated_at`;
 
@@ -21,6 +21,7 @@ interface DailyLogRow {
 	log_date: string;
 	wake_time: string | null;
 	sleep_hours: number | null;
+	sleep_minutes: number | null;
 	sleep_quality: number | null;
 	energy_level: number | null;
 	water_ml: number | null;
@@ -62,6 +63,10 @@ export const FIELD_VALIDATORS: Record<
 		v === null || (isNum(v) && v >= 0 && v <= 24)
 			? null
 			: "sleep_hours must be a number between 0 and 24.",
+	sleep_minutes: (v) =>
+		v === null || (isInt(v) && v >= 0 && v <= 59)
+			? null
+			: "sleep_minutes must be an integer between 0 and 59.",
 	sleep_quality: (v) =>
 		v === null || (isInt(v) && v >= SCORE_MIN && v <= SCORE_MAX)
 			? null
@@ -242,10 +247,10 @@ dailyLogsRoutes.post("/", authMiddleware, async (c) => {
 	const f = valid.fields;
 	await c.env.DB.prepare(
 		`INSERT INTO daily_logs (
-			id, user_id, log_date, wake_time, sleep_hours, sleep_quality,
+			id, user_id, log_date, wake_time, sleep_hours, sleep_minutes, sleep_quality,
 			energy_level, water_ml, exercise_min, study_min, steps,
 			screen_hours, junk_intake, notes, created_at, updated_at
-		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 	)
 		.bind(
 			id,
@@ -253,6 +258,7 @@ dailyLogsRoutes.post("/", authMiddleware, async (c) => {
 			logDate,
 			f.wake_time ?? null,
 			f.sleep_hours ?? null,
+			f.sleep_minutes ?? null,
 			f.sleep_quality ?? null,
 			f.energy_level ?? null,
 			f.water_ml ?? null,
