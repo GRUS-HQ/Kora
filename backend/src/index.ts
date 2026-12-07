@@ -1,15 +1,20 @@
 import { Hono } from "hono";
 import type { EnvBindings } from "./types";
+import { authRoutes } from "./routes/auth";
+import { dailyLogsRoutes } from "./routes/daily-logs";
 
 /**
  * Kora API worker entry point.
- * Wires the Hono application with a health route and a base error handler.
+ * Wires the Hono application with routes and a base error handler.
  */
 const app = new Hono<{ Bindings: EnvBindings }>();
 
 app.get("/api/health", (c) => {
 	return c.json({ status: "ok", service: "kora-api" }, 200);
 });
+
+app.route("/api/auth", authRoutes);
+app.route("/api/daily-logs", dailyLogsRoutes);
 
 // Base error handler: returns JSON and hides internal error details.
 app.onError((err, c) => {
