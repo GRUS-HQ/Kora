@@ -34,7 +34,10 @@ interface DailyLogRow {
 	updated_at: string;
 }
 
-type FieldName = Exclude<keyof DailyLogRow, "id" | "created_at" | "updated_at">;
+export type FieldName = Exclude<
+	keyof DailyLogRow,
+	"id" | "created_at" | "updated_at"
+>;
 
 const isNum = (v: unknown): v is number =>
 	typeof v === "number" && Number.isFinite(v);
@@ -43,7 +46,7 @@ const isInt = (v: unknown): v is number =>
 
 /** Returns an error message when the value is invalid, null when valid.
  * `null` is always accepted: it clears the column. */
-const FIELD_VALIDATORS: Record<
+export const FIELD_VALIDATORS: Record<
 	FieldName,
 	(value: unknown) => string | null
 > = {
@@ -87,8 +90,9 @@ const FIELD_VALIDATORS: Record<
 		v === null || (isNum(v) && v >= 0)
 			? null
 			: "screen_hours must be a non-negative number.",
+	// junk_intake is a NOT NULL flag: only 0 or 1, never null.
 	junk_intake: (v) =>
-		v === null || v === 0 || v === 1
+		v === 0 || v === 1
 			? null
 			: "junk_intake must be 0 or 1.",
 	notes: (v) =>

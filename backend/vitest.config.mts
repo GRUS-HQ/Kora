@@ -8,8 +8,9 @@ export default defineConfig({
 			miniflare: {
 				bindings: {
 					JWT_SECRET: "test-jwt-secret",
-					// Small cap so guardrail tests stay fast.
+					// Small caps so guardrail tests stay fast.
 					MAX_RECORDS_PER_USER: "6",
+					MAX_IMPORT_SIZE_KB: "64",
 				},
 			},
 		}),
