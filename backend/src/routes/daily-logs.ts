@@ -2,23 +2,11 @@ import { Hono } from "hono";
 import { authMiddleware, type AuthVariables } from "../auth/middleware";
 import { apiError } from "../lib/http";
 import { recordCap, userRecordCount } from "../lib/limits";
+import { isValidDateString } from "../lib/dates";
 import type { EnvBindings } from "../types";
 
 type DailyLogsEnv = { Bindings: EnvBindings; Variables: AuthVariables };
 
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-
-/** Validates a real calendar date in YYYY-MM-DD format (rejects 2026-13-99). */
-function isValidDateString(value: string): boolean {
-	if (!DATE_RE.test(value)) return false;
-	const [year, month, day] = value.split("-").map(Number);
-	const date = new Date(Date.UTC(year, month - 1, day));
-	return (
-		date.getUTCFullYear() === year &&
-		date.getUTCMonth() === month - 1 &&
-		date.getUTCDate() === day
-	);
-}
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 const MAX_NOTES_LENGTH = 10_000;
 const SCORE_MIN = 1;

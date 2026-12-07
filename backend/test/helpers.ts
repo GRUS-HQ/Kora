@@ -31,11 +31,12 @@ export function uniqueEmail(): string {
 export async function registerUser(
 	email: string,
 	password = "long-enough-password",
+	extras: Record<string, unknown> = {},
 ): Promise<{ id: string; email: string }> {
 	const res = await SELF.fetch(`${API}/api/auth/register`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify({ email, password }),
+		body: JSON.stringify({ email, password, ...extras }),
 	});
 	if (res.status !== 201) {
 		throw new Error(`register failed: ${res.status} ${await res.text()}`);
@@ -58,13 +59,15 @@ export async function loginUser(
 	return ((await res.json()) as { token: string }).token;
 }
 
-export async function registerAndLogin(): Promise<{
+export async function registerAndLogin(
+	extras: Record<string, unknown> = {},
+): Promise<{
 	id: string;
 	email: string;
 	token: string;
 }> {
 	const email = uniqueEmail();
-	const user = await registerUser(email);
+	const user = await registerUser(email, "long-enough-password", extras);
 	const token = await loginUser(email);
 	return { ...user, token };
 }
