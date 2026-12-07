@@ -5,7 +5,13 @@ export default defineConfig({
 	plugins: [
 		cloudflareTest({
 			wrangler: { configPath: "./wrangler.jsonc" },
-			miniflare: { bindings: { JWT_SECRET: "test-jwt-secret" } },
+			miniflare: {
+				bindings: {
+					JWT_SECRET: "test-jwt-secret",
+					// Small cap so guardrail tests stay fast.
+					MAX_RECORDS_PER_USER: "6",
+				},
+			},
 		}),
 	],
 });

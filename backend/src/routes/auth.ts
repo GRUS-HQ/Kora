@@ -1,7 +1,9 @@
-import { Hono, type Context } from "hono";
+import { Hono } from "hono";
 import { hashPassword, verifyPassword } from "../auth/password";
 import { signJwt } from "../auth/jwt";
 import { authMiddleware, type AuthVariables } from "../auth/middleware";
+import { apiError } from "../lib/http";
+import { parsePositiveInt } from "../lib/limits";
 import type { EnvBindings } from "../types";
 
 type AuthEnv = { Bindings: EnvBindings; Variables: AuthVariables };
@@ -11,23 +13,6 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const SUPPORTED_LANGS = new Set(["pt-PT", "en"]);
 const MIN_PASSWORD_LENGTH = 8;
 const DEFAULT_JWT_TTL = 604_800; // 7 days
-
-function apiError(
-	c: Context<AuthEnv>,
-	error: string,
-	message: string,
-	status: 400 | 401 | 409 | 429 | 500,
-): Response {
-	return c.json({ error, message }, status);
-}
-
-/** Parses a positive integer env var. Returns null when missing/invalid —
- * guardrails must never silently fall back to "unlimited" (ALPHA.md). */
-function parsePositiveInt(value: string | undefined): number | null {
-	if (value === undefined) return null;
-	const n = Number(value);
-	return Number.isInteger(n) && n > 0 ? n : null;
-}
 
 interface RegisterBody {
 	email?: unknown;

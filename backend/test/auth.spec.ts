@@ -1,40 +1,13 @@
-import { env, SELF } from "cloudflare:test";
+import { SELF } from "cloudflare:test";
 import { beforeAll, describe, it, expect } from "vitest";
 import { hashPassword, verifyPassword } from "../src/auth/password";
 import { signJwt, verifyJwt } from "../src/auth/jwt";
-import initSql from "../migrations/0001_init.sql?raw";
-import alphaSql from "../migrations/0002_alpha_schema.sql?raw";
+import { applyMigrations, uniqueEmail } from "./helpers";
 
-// D1 exec() rejects SQL files that contain comment lines.
-const stripSqlComments = (sql: string): string =>
-	sql
-		.split("\n")
-		.filter((line) => !line.trimStart().startsWith("--"))
-		.join("\n");
-
-// Applies a migration file statement by statement: D1 exec() in the test
-// pool rejects multi-statement batches and comment lines.
-async function applyMigration(sql: string): Promise<void> {
-	const statements = stripSqlComments(sql)
-		.split(";")
-		.map((s) => s.trim())
-		.filter((s) => s.length > 0);
-	for (const statement of statements) {
-		await env.DB.prepare(statement).run();
-	}
-}
-
-beforeAll(async () => {
-	await applyMigration(initSql);
-	await applyMigration(alphaSql);
-});
+beforeAll(applyMigrations);
 
 const TEST_SECRET = "test-jwt-secret";
 const API = "https://example.com";
-
-function uniqueEmail(): string {
-	return `user-${crypto.randomUUID()}@example.com`;
-}
 
 describe("password hashing (PBKDF2-SHA256)", () => {
 	it("verifies a correct password", async () => {
