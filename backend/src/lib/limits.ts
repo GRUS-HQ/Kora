@@ -1,6 +1,6 @@
 import type { EnvBindings } from "../types";
 
-/** Parses a positive integer env var. Returns null when missing/invalid —
+/** Parses a positive integer env var. Returns null when missing/invalid;
  * guardrails must never silently fall back to "unlimited" (ALPHA.md). */
 export function parsePositiveInt(value: string | undefined): number | null {
 	if (value === undefined) return null;

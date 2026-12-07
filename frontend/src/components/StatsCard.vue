@@ -43,7 +43,7 @@ const rows = computed(() => {
 	const s = stats.value;
 	if (!s) return [];
 	const fmt = (v: number | null, suffix = "") =>
-		v === null ? "—" : `${v}${suffix}`;
+		v === null ? "·" : `${v}${suffix}`;
 	const d = s.daily_logs;
 	const w = s.weight;
 	return [

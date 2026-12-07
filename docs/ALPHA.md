@@ -2,7 +2,7 @@
 
 This document defines the minimum useful scope for the first alpha of Kora.
 
-The alpha goal is to prove the core daily loop: a user can create an account, log basic health data quickly — including past days — review statistics, and move data in/out via CSV — with strict per-user isolation.
+The alpha goal is to prove the core daily loop: a user can create an account, log basic health data quickly (including past days), review statistics, and move data in/out via CSV, with strict per-user isolation.
 
 ## Context and constraints
 
@@ -56,7 +56,7 @@ A user can:
 - Email + password registration.
 - Login and logout.
 - JWT-based sessions.
-- Every database query — current or future — is filtered by the authenticated `user_id` on the server; ownership is never read from the client.
+- Every database query, current or future, is filtered by the authenticated `user_id` on the server; ownership is never read from the client.
 - Tests covering cross-user access prevention.
 
 ### Daily log module
@@ -70,7 +70,7 @@ Proposed fields for `daily_logs`:
 | `log_date` | TEXT | Calendar day being described (`YYYY-MM-DD`). One record per user per day. |
 | `wake_time` | TEXT | Local wake time on `log_date` (`HH:MM`). |
 | `sleep_hours` | REAL | Sleep duration (whole/fractional hours) reported for that day/night. |
-| `sleep_minutes` | INTEGER | Optional extra sleep minutes (0–59); total sleep is `sleep_hours + sleep_minutes / 60`. |
+| `sleep_minutes` | INTEGER | Optional extra sleep minutes (0-59); total sleep is `sleep_hours + sleep_minutes / 60`. |
 | `sleep_quality` | INTEGER | Optional subjective score. |
 | `energy_level` | INTEGER | Optional subjective score. |
 | `water_ml` | INTEGER | Total water intake for the day. |
@@ -148,8 +148,8 @@ Required in alpha.
 
 Export:
 
-- `GET /api/export?format=json` — full-fidelity JSON backup of the user's data.
-- `GET /api/export?format=csv&module=daily_logs|weight_logs|all` — spreadsheet-friendly CSV.
+- `GET /api/export?format=json`: full-fidelity JSON backup of the user's data.
+- `GET /api/export?format=csv&module=daily_logs|weight_logs|all`: spreadsheet-friendly CSV.
 
 Import:
 
@@ -224,7 +224,7 @@ GET    /api/export?format=json|csv&module=all|daily_logs|weight_logs
 POST   /api/import/csv
 ```
 
-All endpoints except auth registration/login must require a valid JWT and derive `user_id` from the token — never from the request body.
+All endpoints except auth registration/login must require a valid JWT and derive `user_id` from the token, never from the request body.
 
 ## Data and validation rules
 
@@ -239,11 +239,11 @@ All endpoints except auth registration/login must require a valid JWT and derive
 Implemented alpha screens:
 
 - `/login` (register is a mode of the same screen)
-- `/` — focused entry view: fill/update the day's basic data (daily log with date picker, weight)
-- `/history` — browse and delete records from the last 90 days; editing a daily log jumps back to `/?date=`
-- `/stats` — period aggregates
-- `/data` — CSV/JSON import and export
-- `/settings` — account and language preferences
+- `/`: focused entry view: fill/update the day's basic data (daily log with date picker, weight)
+- `/history`: browse and delete records from the last 90 days; editing a daily log jumps back to `/?date=`
+- `/stats`: period aggregates
+- `/data`: CSV/JSON import and export
+- `/settings`: account and language preferences
 
 Recommended frontend structure:
 
@@ -258,7 +258,7 @@ Recommended frontend structure:
 These are the proposed defaults for alpha; they can be changed before implementation starts:
 
 - `junk_intake` is a single boolean-style flag covering both food and drink; it can be split later if stats need that granularity.
-- `wake_time` is local time on `log_date`; sleep is reported as `sleep_hours` plus optional `sleep_minutes` (0–59) for that day/night.
+- `wake_time` is local time on `log_date`; sleep is reported as `sleep_hours` plus optional `sleep_minutes` (0-59) for that day/night.
 - Stats are computed on demand from raw rows; no materialized aggregates in alpha.
 - CSV import is upsert-based for `daily_logs` and append-based for `weight_logs`.
 - PWA installability is deferred, but the layout must be responsive.
