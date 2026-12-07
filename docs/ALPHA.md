@@ -23,9 +23,9 @@ The alpha goal is to prove the core daily loop: a user can create an account, lo
 
 ## Current implementation status
 
-- Implemented: monorepo scaffold, D1 schema migrations `0001` + `0002` (alpha `daily_logs` columns and `UNIQUE(user_id, log_date)`), a minimal public health check, a frontend shell, email+password auth with JWT (PBKDF2-SHA256 hashing, `Authorization: Bearer`), `daily_logs` CRUD with upsert by `(user_id, log_date)`, `weight_logs` CRUD with server-side BMI, `GET /api/stats/summary` period aggregates (default window: last 30 days), the global `MAX_RECORDS_PER_USER` guardrail, and Vitest coverage for auth, isolation, and guardrails.
-- Not implemented yet: CSV/JSON export and import, realtime sync, and PWA features.
-- Closed decisions: `bmi` is computed server-side on write and persisted in `weight_logs.bmi` (never accepted from clients); `PATCH /api/daily-logs/:id` cannot change `log_date`; `POST /api/daily-logs` updates only the fields sent; JWT logout is client-side only (stateless tokens, no blocklist).
+- Implemented: monorepo scaffold, D1 schema migrations `0001` + `0002` (alpha `daily_logs` columns and `UNIQUE(user_id, log_date)`), a minimal public health check, a frontend shell, email+password auth with JWT (PBKDF2-SHA256 hashing, `Authorization: Bearer`), `daily_logs` CRUD with upsert by `(user_id, log_date)`, `weight_logs` CRUD with server-side BMI, `GET /api/stats/summary` period aggregates (default window: last 30 days), JSON/CSV export (`/api/export`), CSV templates and partial CSV import (`/api/import`), the global `MAX_RECORDS_PER_USER` and `MAX_IMPORT_SIZE_KB` guardrails, and Vitest coverage for auth, isolation, guardrails, and transfer.
+- Not implemented yet: realtime sync and PWA features.
+- Closed decisions: `bmi` is computed server-side on write and persisted in `weight_logs.bmi` (never accepted from clients, never exported to CSV); `PATCH /api/daily-logs/:id` cannot change `log_date`; `POST /api/daily-logs` updates only the fields sent; `junk_intake` is a NOT NULL 0/1 flag; JWT logout is client-side only (stateless tokens, no blocklist); CSV export with `module=all` emits sectioned CSV (`# module=` markers); weight CSV duplicates are exact `measured_at` + `weight_kg` matches counted as skipped.
 - Every security statement in this document is therefore an alpha requirement to verify, not a current guarantee.
 
 ## Target users
