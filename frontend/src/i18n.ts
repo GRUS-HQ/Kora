@@ -10,6 +10,11 @@ const dict = {
 	"pt-PT": {
 		appName: "Kora",
 		tagline: "Registo de saúde pessoal",
+		dailyLog: "Registo diário",
+		weight: "Peso",
+		backfillHint: "Escolhe qualquer data — os dias em falta podem ser preenchidos depois.",
+		saveError: "Não foi possível guardar. Tenta novamente.",
+		loadError: "Não foi possível carregar os dados.",
 		login: "Entrar",
 		register: "Registar",
 		email: "Email",
@@ -41,7 +46,6 @@ const dict = {
 		stats: "Estatísticas",
 		period7: "7 dias",
 		period30: "30 dias",
-		loadStats: "Ver estatísticas",
 		daysLogged: "Dias registados",
 		avgSleep: "Média de sono",
 		totalWater: "Água total",
@@ -53,8 +57,14 @@ const dict = {
 		weightChange: "Variação de peso",
 		transfer: "Importar / Exportar",
 		exportJson: "Exportar JSON",
-		exportCsv: "Exportar CSV",
 		exportAllCsv: "Exportar tudo (CSV)",
+		exportData: "Exportar",
+		importCsv: "Importar CSV",
+		importing: "A importar…",
+		refresh: "Atualizar",
+		minWeight: "Peso mín.",
+		maxWeight: "Peso máx.",
+		avgWeight: "Peso médio",
 		importDaily: "Importar daily_logs CSV",
 		importWeight: "Importar weight_logs CSV",
 		downloadTemplate: "Template CSV",
@@ -67,6 +77,11 @@ const dict = {
 	en: {
 		appName: "Kora",
 		tagline: "Personal health tracker",
+		dailyLog: "Daily log",
+		weight: "Weight",
+		backfillHint: "Pick any date — missed days can be filled in later.",
+		saveError: "Could not save. Please try again.",
+		loadError: "Could not load data.",
 		login: "Log in",
 		register: "Sign up",
 		email: "Email",
@@ -98,7 +113,6 @@ const dict = {
 		stats: "Statistics",
 		period7: "7 days",
 		period30: "30 days",
-		loadStats: "Load stats",
 		daysLogged: "Days logged",
 		avgSleep: "Avg sleep",
 		totalWater: "Total water",
@@ -110,8 +124,14 @@ const dict = {
 		weightChange: "Weight change",
 		transfer: "Import / Export",
 		exportJson: "Export JSON",
-		exportCsv: "Export CSV",
 		exportAllCsv: "Export all (CSV)",
+		exportData: "Export",
+		importCsv: "Import CSV",
+		importing: "Importing…",
+		refresh: "Refresh",
+		minWeight: "Min weight",
+		maxWeight: "Max weight",
+		avgWeight: "Avg weight",
 		importDaily: "Import daily_logs CSV",
 		importWeight: "Import weight_logs CSV",
 		downloadTemplate: "CSV template",
@@ -128,9 +148,15 @@ export type I18nKey = keyof (typeof dict)["pt-PT"];
 const stored = localStorage.getItem("kora_locale") as Locale | null;
 export const locale = ref<Locale>(stored === "en" ? "en" : "pt-PT");
 
+function applyDocumentLang(): void {
+	document.documentElement.lang = locale.value;
+}
+applyDocumentLang();
+
 export function setLocale(l: Locale): void {
 	locale.value = l;
 	localStorage.setItem("kora_locale", l);
+	applyDocumentLang();
 }
 
 export function t(key: I18nKey): string {
