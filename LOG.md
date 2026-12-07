@@ -7,7 +7,7 @@
 - Keep the current stack: Vue 3 + Vite + Tailwind on the frontend; Cloudflare Workers + Hono + D1 on the backend.
 - Keep the repository public under AGPL-3.0.
 - Test the alpha on the local network, on PC and phone.
-- Keep `main` at `065b9a7`, after the merge of PR #7.
+- Keep `main` at `0846caf`, after the merge of PR #12.
 - Realtime, Durable Objects/WebSockets and PWA are out of the alpha.
 - `bmi` is computed on the server and never accepted from the client; `junk_intake` is a 0/1 NOT NULL flag; `PATCH` does not change `log_date`; JWT logout is client-side.
 - Atomic commits in Conventional Commits, without co-author trailers.
@@ -20,6 +20,11 @@
 - JSON/CSV export, CSV templates and partial CSV import (PR #5).
 - Vue 3 alpha UI and CI workflow (PR #6).
 - Frontend redesign into components and screen polish (PR #7).
+- Root package manifest for Tailwind dependencies and repo housekeeping (PR #8).
+- Local D1 migration script for the backend (PR #9).
+- `sleep_minutes` field on `daily_logs` with server validation and a sleep minutes tile in the frontend (PR #10).
+- UI redesign with metric tiles and day ring (PR #11).
+- Sleep hours and minutes merged into a single tile (PR #12).
 - Dev access over LAN and configurable Vite proxy for the Worker.
 - 50 backend tests passing in 6 files; backend typecheck and frontend build clean.
 
