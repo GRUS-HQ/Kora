@@ -1,6 +1,7 @@
 import { env, SELF } from "cloudflare:test";
 import initSql from "../migrations/0001_init.sql?raw";
 import alphaSql from "../migrations/0002_alpha_schema.sql?raw";
+import sleepMinutesSql from "../migrations/0003_sleep_minutes.sql?raw";
 
 const API = "https://example.com";
 
@@ -13,7 +14,7 @@ const stripSqlComments = (sql: string): string =>
 		.join("\n");
 
 export async function applyMigrations(): Promise<void> {
-	for (const sql of [initSql, alphaSql]) {
+	for (const sql of [initSql, alphaSql, sleepMinutesSql]) {
 		const statements = stripSqlComments(sql)
 			.split(";")
 			.map((s) => s.trim())

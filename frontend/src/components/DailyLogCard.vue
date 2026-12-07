@@ -18,6 +18,7 @@ const logDate = ref(today);
 const emptyForm = () => ({
 	wake_time: "",
 	sleep_hours: null as number | null,
+	sleep_minutes: null as number | null,
 	water_ml: null as number | null,
 	steps: null as number | null,
 	exercise_min: null as number | null,
@@ -39,6 +40,7 @@ function fillFrom(log: DailyLog | null) {
 		? {
 				wake_time: log.wake_time ?? "",
 				sleep_hours: log.sleep_hours,
+				sleep_minutes: log.sleep_minutes,
 				water_ml: log.water_ml,
 				steps: log.steps,
 				exercise_min: log.exercise_min,
@@ -103,6 +105,7 @@ function isFilled(v: unknown): boolean {
 const filledByField = computed<Record<string, boolean>>(() => ({
 	wake_time: isFilled(form.value.wake_time),
 	sleep_hours: isFilled(form.value.sleep_hours),
+	sleep_minutes: isFilled(form.value.sleep_minutes),
 	water_ml: isFilled(form.value.water_ml),
 	steps: isFilled(form.value.steps),
 	exercise_min: isFilled(form.value.exercise_min),
@@ -181,6 +184,9 @@ const dateParts = computed(() => {
           </MetricTile>
           <MetricTile :label="stripUnit(t('sleepHours'))" icon="sleep" accent="var(--m-sleep)" unit="h" :filled="filledByField.sleep_hours">
             <input v-model.number="form.sleep_hours" type="number" step="0.5" min="0" max="24" inputmode="decimal" placeholder="0" class="tile-input" />
+          </MetricTile>
+          <MetricTile :label="stripUnit(t('sleepMinutes'))" icon="sleep" accent="var(--m-sleep)" unit="min" :filled="filledByField.sleep_minutes">
+            <input v-model.number="form.sleep_minutes" type="number" step="1" min="0" max="59" inputmode="numeric" placeholder="0" class="tile-input" />
           </MetricTile>
           <MetricTile :label="stripUnit(t('waterMl'))" icon="water" accent="var(--m-water)" unit="ml" :filled="filledByField.water_ml">
             <input v-model.number="form.water_ml" type="number" min="0" inputmode="numeric" placeholder="0" class="tile-input" />

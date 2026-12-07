@@ -141,6 +141,7 @@ export interface DailyLog {
 	log_date: string;
 	wake_time: string | null;
 	sleep_hours: number | null;
+	sleep_minutes: number | null;
 	sleep_quality: number | null;
 	energy_level: number | null;
 	water_ml: number | null;

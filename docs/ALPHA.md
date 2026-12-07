@@ -69,7 +69,8 @@ Proposed fields for `daily_logs`:
 |---|---|---|
 | `log_date` | TEXT | Calendar day being described (`YYYY-MM-DD`). One record per user per day. |
 | `wake_time` | TEXT | Local wake time on `log_date` (`HH:MM`). |
-| `sleep_hours` | REAL | Sleep duration reported for that day/night. |
+| `sleep_hours` | REAL | Sleep duration (whole/fractional hours) reported for that day/night. |
+| `sleep_minutes` | INTEGER | Optional extra sleep minutes (0–59); total sleep is `sleep_hours + sleep_minutes / 60`. |
 | `sleep_quality` | INTEGER | Optional subjective score. |
 | `energy_level` | INTEGER | Optional subjective score. |
 | `water_ml` | INTEGER | Total water intake for the day. |
@@ -163,7 +164,7 @@ Proposed CSV columns:
 
 ```text
 daily_logs.csv:
-log_date,wake_time,sleep_hours,sleep_quality,energy_level,water_ml,exercise_min,study_min,steps,screen_hours,junk_intake,notes
+log_date,wake_time,sleep_hours,sleep_minutes,sleep_quality,energy_level,water_ml,exercise_min,study_min,steps,screen_hours,junk_intake,notes
 
 weight_logs.csv:
 measured_at,weight_kg,note
@@ -257,7 +258,7 @@ Recommended frontend structure:
 These are the proposed defaults for alpha; they can be changed before implementation starts:
 
 - `junk_intake` is a single boolean-style flag covering both food and drink; it can be split later if stats need that granularity.
-- `wake_time` is local time on `log_date`; `sleep_hours` is the sleep duration reported for that day/night.
+- `wake_time` is local time on `log_date`; sleep is reported as `sleep_hours` plus optional `sleep_minutes` (0–59) for that day/night.
 - Stats are computed on demand from raw rows; no materialized aggregates in alpha.
 - CSV import is upsert-based for `daily_logs` and append-based for `weight_logs`.
 - PWA installability is deferred, but the layout must be responsive.
