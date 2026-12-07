@@ -11,6 +11,7 @@
 - Realtime, Durable Objects/WebSockets and PWA are out of the alpha.
 - `bmi` is computed on the server and never accepted from the client; `junk_intake` is a 0/1 NOT NULL flag; `PATCH` does not change `log_date`; JWT logout is client-side.
 - Atomic commits in Conventional Commits, without co-author trailers.
+- Frontend split into focused routes: `/` for daily entry, plus dedicated `/history`, `/stats`, `/data` and `/settings` views; the API contract stays unchanged.
 
 ### Done
 
@@ -25,6 +26,7 @@
 - `sleep_minutes` field on `daily_logs` with server validation and a sleep minutes tile in the frontend (PR #10).
 - UI redesign with metric tiles and day ring (PR #11).
 - Sleep hours and minutes merged into a single tile (PR #12).
+- Modular frontend navigation: top nav on desktop, bottom bar on mobile; history view lists and deletes records from the last 90 days; daily logs can be edited via `/?date=`.
 - Dev access over LAN and configurable Vite proxy for the Worker.
 - 50 backend tests passing in 6 files; backend typecheck and frontend build clean.
 

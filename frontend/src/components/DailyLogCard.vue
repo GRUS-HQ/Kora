@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
+import { useRoute } from "vue-router";
 import { api, ApiError, type DailyLog } from "../api";
 import { t, locale } from "../i18n";
 import SectionCard from "./SectionCard.vue";
@@ -13,7 +14,14 @@ function isoDate(d: Date): string {
 }
 
 const today = isoDate(new Date());
-const logDate = ref(today);
+const route = useRoute();
+const initialDate =
+	typeof route.query.date === "string" &&
+	/^\d{4}-\d{2}-\d{2}$/.test(route.query.date) &&
+	route.query.date <= today
+		? route.query.date
+		: today;
+const logDate = ref(initialDate);
 
 const emptyForm = () => ({
 	wake_time: "",
