@@ -2,66 +2,66 @@
 
 ## 2026-12-07
 
-### Decidido
+### Decided
 
-- Manter a stack atual: Vue 3 + Vite + Tailwind no frontend; Cloudflare Workers + Hono + D1 no backend.
-- Manter o repositório público sob AGPL-3.0.
-- Testar o alpha na rede local, no PC e no telemóvel.
-- Manter a `main` em `065b9a7`, após o merge do PR #7.
-- Realtime, Durable Objects/WebSockets e PWA ficam fora do alpha.
-- `bmi` é calculado no servidor e nunca aceite do cliente; `junk_intake` é um flag 0/1 NOT NULL; `PATCH` não altera `log_date`; logout JWT é client-side.
-- Commits atómicos em Conventional Commits, sem trailers de co-autoria.
+- Keep the current stack: Vue 3 + Vite + Tailwind on the frontend; Cloudflare Workers + Hono + D1 on the backend.
+- Keep the repository public under AGPL-3.0.
+- Test the alpha on the local network, on PC and phone.
+- Keep `main` at `065b9a7`, after the merge of PR #7.
+- Realtime, Durable Objects/WebSockets and PWA are out of the alpha.
+- `bmi` is computed on the server and never accepted from the client; `junk_intake` is a 0/1 NOT NULL flag; `PATCH` does not change `log_date`; JWT logout is client-side.
+- Atomic commits in Conventional Commits, without co-author trailers.
 
-### Feito
+### Done
 
-- `daily_logs` CRUD com upsert por `(user_id, log_date)` e cap de registos (PR #2).
-- `weight_logs` CRUD com cálculo de IMC no servidor (PR #3).
-- `GET /api/stats/summary` com agregados por período (PR #4).
-- Export JSON/CSV, templates CSV e import CSV parcial (PR #5).
-- UI alpha Vue 3 e workflow de CI (PR #6).
-- Redesign do frontend em componentes e polish dos ecrãs (PR #7).
-- Acesso dev via LAN e proxy Vite configurável para o Worker.
-- 50 testes backend a passar em 6 ficheiros; typecheck backend e build frontend limpos.
+- `daily_logs` CRUD with upsert by `(user_id, log_date)` and record cap (PR #2).
+- `weight_logs` CRUD with server-side BMI computation (PR #3).
+- `GET /api/stats/summary` with aggregates by period (PR #4).
+- JSON/CSV export, CSV templates and partial CSV import (PR #5).
+- Vue 3 alpha UI and CI workflow (PR #6).
+- Frontend redesign into components and screen polish (PR #7).
+- Dev access over LAN and configurable Vite proxy for the Worker.
+- 50 backend tests passing in 6 files; backend typecheck and frontend build clean.
 
 ## 2026-12-06
 
-### Decidido
+### Decided
 
-- Autenticação email+password com JWT HS256 e hashing PBKDF2-SHA256.
-- Logout stateless: o token expira, sem blocklist no servidor.
-- Erro de login idêntico para email inexistente ou password errada.
+- Email+password authentication with HS256 JWT and PBKDF2-SHA256 hashing.
+- Stateless logout: the token expires, no server-side blocklist.
+- Identical login error for nonexistent email or wrong password.
 
-### Feito
+### Done
 
-- Rotas `register`, `login` e `logout`, middleware Bearer e testes de auth.
+- `register`, `login` and `logout` routes, Bearer middleware and auth tests.
 
 ## 2026-12-02
 
-### Decidido
+### Decided
 
-- Alpha foca o loop diário: conta, registo de saúde, histórico, estatísticas e CSV.
-- Todas as queries D1 filtram pelo `user_id` autenticado; ownership nunca vem do cliente.
-- Sem wearables, OAuth, realtime ou PWA no alpha.
-- Unidades métricas (`kg`, `cm`, `ml`) e datas/timestamps em ISO-8601.
-- CSV obrigatório; JSON mantém-se como backup fiel.
-- O health check é a única API pública e não expõe dados de utilizadores.
+- Alpha focuses on the daily loop: account, health logging, history, statistics and CSV.
+- All D1 queries filter by the authenticated `user_id`; ownership never comes from the client.
+- No wearables, OAuth, realtime or PWA in the alpha.
+- Metric units (`kg`, `cm`, `ml`) and ISO-8601 dates/timestamps.
+- CSV is mandatory; JSON remains as a faithful backup.
+- The health check is the only public API and does not expose user data.
 
-### Feito
+### Done
 
-- `docs/ALPHA.md` com âmbito, regras de validação e checklist de aceitação.
-- Requisitos de segurança do alpha clarificados e PR #1 integrado.
+- `docs/ALPHA.md` with scope, validation rules and acceptance checklist.
+- Alpha security requirements clarified and PR #1 merged.
 
 ## 2026-11-30
 
-### Decidido
+### Decided
 
 - Monorepo `backend/` + `frontend/`, 100% Cloudflare free tier.
-- Backend em Workers + Hono + D1; frontend em Vue 3 + TypeScript + Vite + Tailwind.
-- Licença AGPL-3.0; código em inglês, comentários/docs em EN ou `pt-PT`.
-- Durable Objects/WebSockets ficam planeados para beta.
+- Backend on Workers + Hono + D1; frontend on Vue 3 + TypeScript + Vite + Tailwind.
+- AGPL-3.0 license; code in English, comments/docs in EN or `pt-PT`.
+- Durable Objects/WebSockets planned for beta.
 
-### Feito
+### Done
 
-- Scaffold inicial de backend e frontend.
-- `AGENTS.md`, README, visão de arquitetura, `.gitignore` e normalização LF.
-- Manifesto raiz para dependências Tailwind e shell inicial Kora.
+- Initial backend and frontend scaffold.
+- `AGENTS.md`, README, architecture vision, `.gitignore` and LF normalization.
+- Root manifest for Tailwind dependencies and initial Kora shell.
