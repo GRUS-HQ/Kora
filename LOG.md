@@ -1,4 +1,4 @@
-# Kora — Development Log
+# Kora: Development Log
 
 ## 2026-12-07
 

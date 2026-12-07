@@ -28,7 +28,7 @@ interface WeightLogInput {
 }
 
 /** Computes BMI server-side from the user's height. Returns null when the
- * height is missing or invalid — the client value is never trusted. */
+ * height is missing or invalid; the client value is never trusted. */
 async function computeBmi(
 	db: D1Database,
 	userId: string,

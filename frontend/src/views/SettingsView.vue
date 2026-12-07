@@ -25,7 +25,7 @@ function logout() {
           <div class="flex items-center justify-between gap-3 rounded-2xl bg-sunken px-4 py-3.5 ring-1 ring-line">
             <div class="min-w-0">
               <p class="text-xs font-semibold uppercase tracking-wide text-ink-3">{{ t("email") }}</p>
-              <p class="truncate font-semibold text-ink">{{ email || "—" }}</p>
+              <p class="truncate font-semibold text-ink">{{ email || "·" }}</p>
             </div>
             <button class="btn btn-secondary btn-sm" @click="logout">
               <AppIcon name="logout" :size="15" />

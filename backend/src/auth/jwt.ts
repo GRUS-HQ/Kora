@@ -7,7 +7,7 @@
  */
 
 export interface JwtClaims {
-	/** Subject — the authenticated user id. */
+	/** Subject: the authenticated user id. */
 	sub: string;
 	/** Registered email, informational only. */
 	email?: string;

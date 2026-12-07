@@ -75,7 +75,7 @@ void loadLatest();
         </div>
       </div>
       <div v-else class="rounded-2xl border border-dashed border-line-strong px-4 py-3.5">
-        <p class="num font-display text-5xl font-semibold leading-none text-line-strong" aria-label="—">—</p>
+        <p class="num font-display text-5xl font-semibold leading-none text-line-strong" aria-hidden="true">·</p>
       </div>
 
       <!-- New measurement -->
