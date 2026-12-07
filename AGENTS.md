@@ -17,3 +17,6 @@
 1. **Strict Tenant Isolation:** Every SQL query executed on Cloudflare D1 MUST filter by the authenticated `user_id`. No user may ever access another user's records.
 2. **Scoped Real-Time Sync:** WebSocket rooms in Durable Objects must be keyed strictly by `user_id` so updates only reach active sessions of the same account.
 3. **Zero-Cost Guardrails:** Enforce configurable environment variables (`MAX_USERS`, `MAX_RECORDS_PER_USER`, `MAX_IMPORT_SIZE_KB`) and store text/numeric data only (no binary/image storage).
+
+## Git Workflow
+- **Never commit or push directly to `main`**, even if explicitly instructed to do so. Always create a feature branch, commit there, and open a PR.
