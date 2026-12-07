@@ -10,6 +10,11 @@ const dict = {
 	"pt-PT": {
 		appName: "Kora",
 		tagline: "Registo de saúde pessoal",
+		dailyLog: "Registo diário",
+		weight: "Peso",
+		backfillHint: "Escolhe qualquer data — os dias em falta podem ser preenchidos depois.",
+		saveError: "Não foi possível guardar. Tenta novamente.",
+		loadError: "Não foi possível carregar os dados.",
 		login: "Entrar",
 		register: "Registar",
 		email: "Email",
@@ -67,6 +72,11 @@ const dict = {
 	en: {
 		appName: "Kora",
 		tagline: "Personal health tracker",
+		dailyLog: "Daily log",
+		weight: "Weight",
+		backfillHint: "Pick any date — missed days can be filled in later.",
+		saveError: "Could not save. Please try again.",
+		loadError: "Could not load data.",
 		login: "Log in",
 		register: "Sign up",
 		email: "Email",
